@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 2 — Full Stack Java with AI Demo Class</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #161b27;
+    --surface2: #1e2535;
+    --border: #2a3448;
+    --text: #e8eaf0;
+    --muted: #8892a4;
+    --accent: #4f9eff;
+    --accent2: #f5a623;
+    --green: #3ecf8e;
+    --purple: #a78bfa;
+    --red: #f87171;
+    --pink: #f472b6;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* HEADER */
+  .hero {
+    background: linear-gradient(135deg, #0d1b3e 0%, #0f1117 60%);
+    border-bottom: 1px solid var(--border);
+    padding: 3rem 2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 400px; height: 200px;
+    background: radial-gradient(ellipse, rgba(79,158,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .day-pill {
+    display: inline-block;
+    background: rgba(79,158,255,0.15);
+    color: var(--accent);
+    border: 1px solid rgba(79,158,255,0.3);
+    border-radius: 20px;
+    padding: 4px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero p {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 500px;
+    margin: 0 auto 1.5rem;
+  }
+  .timeline-strip {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 1.5rem;
+  }
+  .t-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .t-chip strong { color: var(--text); }
+
+  /* NAV */
+  .sticky-nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15,17,23,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 0.6rem 1.5rem;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .nav-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.15s;
+  }
+  .nav-btn:hover { border-color: var(--border); color: var(--text); }
+  .nav-btn.active { background: var(--surface2); border-color: var(--accent); color: var(--accent); }
+
+  /* SECTIONS */
+  .section {
+    display: none;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+  .section.active { display: block; }
+
+  /* LESSON BLOCK */
+  .lesson {
+    margin-bottom: 2.5rem;
+  }
+  .lesson-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .lesson-num {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600; color: var(--accent);
+    flex-shrink: 0;
+  }
+  .lesson-meta h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.3;
+  }
+  .lesson-time {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* EXPLAIN / TIP / CODE blocks */
+  .explain {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    font-size: 13.5px;
+    line-height: 1.75;
+    color: #c8d0e0;
+  }
+  .explain .quote {
+    color: var(--accent2);
+    font-weight: 500;
+  }
+  .explain b { color: #fff; font-weight: 500; }
+
+  .tip {
+    background: rgba(62,207,142,0.08);
+    border-left: 3px solid var(--green);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #a8f0d0;
+    margin-bottom: 12px;
+  }
+  .tip b { color: var(--green); }
+
+  .warn {
+    background: rgba(245,166,35,0.08);
+    border-left: 3px solid var(--accent2);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #fcd9a0;
+    margin-bottom: 12px;
+  }
+
+  /* CODE */
+  .code-wrap {
+    margin: 12px 0;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .code-top {
+    background: #1a2030;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .code-lang {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .code-dots { display: flex; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .d-r { background: #ff5f57; }
+  .d-y { background: #febc2e; }
+  .d-g { background: #28c840; }
+  pre {
+    background: #111827;
+    padding: 16px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.85;
+  }
+  /* Syntax colors */
+  .kw { color: #c792ea; }
+  .fn { color: #82aaff; }
+  .str { color: #c3e88d; }
+  .num { color: #f78c6c; }
+  .cmt { color: #546e7a; font-style: italic; }
+  .tag { color: #89ddff; }
+  .ann { color: #ffcb6b; }
+  .op { color: #89ddff; }
+  .cls { color: #ffcb6b; }
+  .prop { color: #f07178; }
+
+  /* STEPS */
+  .steps { margin: 12px 0; }
+  .step {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  .step:last-child { border-bottom: none; }
+  .step-n {
+    min-width: 22px; height: 22px;
+    background: rgba(79,158,255,0.15);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; color: var(--accent);
+    margin-top: 2px;
+  }
+  .step-text { color: #c8d0e0; line-height: 1.6; }
+  .step-text b { color: #fff; font-weight: 500; }
+
+  /* CMD */
+  .cmd {
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--green);
+    margin: 8px 0;
+  }
+  .cmd .prompt { color: var(--muted); }
+
+  /* LABEL */
+  .label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 14px 0 6px;
+  }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+  th { background: var(--surface2); color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: #c8d0e0; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { color: var(--accent2); font-weight: 500; white-space: nowrap; }
+
+  /* DIVIDER */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+  /* ENROLL SECTION */
+  .enroll-card {
+    background: linear-gradient(135deg, #0d1b3e, #1a1040);
+    border: 1px solid rgba(79,158,255,0.3);
+    border-radius: 14px;
+    padding: 2rem;
+    text-align: center;
+    margin-top: 2rem;
+  }
+  .enroll-card h2 { font-size: 1.4rem; color: #fff; margin-bottom: 0.5rem; }
+  .enroll-card p { color: var(--muted); font-size: 13px; margin-bottom: 1.5rem; }
+  .enroll-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; text-align: left; }
+  .enroll-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+  }
+  .enroll-item .ei-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+  .enroll-item .ei-val { color: #fff; font-weight: 500; }
+
+  /* FILE LABEL */
+  .file-label {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    margin-bottom: 6px;
+  }
+
+  /* PRINT */
+  @media print {
+    .sticky-nav { display: none; }
+    .section { display: block !important; page-break-before: always; }
+    body { background: white; color: black; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="day-pill">Day 2 — Demo Class Guide</div>
+  <h1>Build & Deploy a <span>Real Project</span></h1>
+  <p>Full Stack Java with AI — Student Registration App using React + Spring Boot + MySQL</p>
+  <div class="timeline-strip">
+    <div class="t-chip"><strong>0:00</strong> Recap</div>
+    <div class="t-chip"><strong>0:20</strong> React Form</div>
+    <div class="t-chip"><strong>0:50</strong> Spring Boot API</div>
+    <div class="t-chip"><strong>1:20</strong> MySQL DB</div>
+    <div class="t-chip"><strong>1:40</strong> GitHub</div>
+    <div class="t-chip"><strong>2:00</strong> Deploy Live</div>
+    <div class="t-chip"><strong>2:20</strong> AI Tools</div>
+    <div class="t-chip"><strong>2:40</strong> Enrollment</div>
+  </div>
+</div>
+
+<nav class="sticky-nav">
+  <button class="nav-btn active" onclick="show('recap',this)">Recap</button>
+  <button class="nav-btn" onclick="show('react',this)">React JS</button>
+  <button class="nav-btn" onclick="show('springboot',this)">Spring Boot</button>
+  <button class="nav-btn" onclick="show('mysql',this)">MySQL</button>
+  <button class="nav-btn" onclick="show('github',this)">GitHub</button>
+  <button class="nav-btn" onclick="show('deploy',this)">Deploy</button>
+  <button class="nav-btn" onclick="show('ai',this)">AI Tools</button>
+  <button class="nav-btn" onclick="show('enroll',this)">Enrollment</button>
+</nav>
+
+<!-- =================== RECAP =================== -->
+<div id="recap" class="section active">
+  <div class="lesson">
+    <div class="lesson-header">
+      <div class="lesson-num">0</div>
+      <div class="lesson-meta">
+        <h2>Day 2 Opening — Quick Recap + Project Intro</h2>
+        <div class="lesson-time">0:00 – 0:20 &nbsp;·&nbsp; 20 minutes</div>
+      </div>
+    </div>
+
+    <div class="label">What to say</div>
+    <div class="explain">
+      <span class="quote">"Yesterday you learned the foundation — HTML gives structure, CSS gives style, JavaScript gives life, and Java powers the backend. Today we are going to use ALL of that together and build one complete project — from scratch to deployed on the internet."</span>
+      <br><br>
+      <b>Show the final result first.</b> Open the deployed app (that you built before the class). Let students see it running on their phones. Say: <span class="quote">"By the end of today, YOU will have built this. It will be live. Anyone in India — or the world — can open it."</span>
+    </div>
+
+    <div class="label">Project overview — draw on whiteboard</div>
+    <div class="explain">
+      Draw 3 boxes connected by arrows:<br><br>
+      <b>[ React Frontend ]</b> → sends form data → <b>[ Spring Boot Backend ]</b> → saves to → <b>[ MySQL Database ]</b><br><br>
+      Then draws a cloud above:<br>
+      <b>[ Vercel ]</b> hosts React &nbsp;|&nbsp; <b>[ Railway ]</b> hosts Spring Boot + MySQL
+    </div>
+
+    <div class="label">What we are building</div>
+    <div class="explain">
+      <b>Student Registration App</b> — A form where students can enter their name, email, phone, and course. Data gets saved to a database. Admin can view all registered students.
+      <br><br>
+      <b>Tech Stack:</b> React.js (Frontend) + Spring Boot (Backend API) + MySQL (Database) + GitHub + Vercel + Railway (Deployment)
+    </div>
+
+    <div class="tip"><b>Pro tip:</b> Ask students to open a WhatsApp group you created yesterday. Share the GitHub repo link so they can follow along on their own laptops.</div>
+  </div>
+</div>
+
+<!-- =================== REACT =================== -->
+<div id="react" class="section">
+  <div class="lesson">
+    <div class="lesson-header">
+      <div class="lesson-num">1</div>
+      <div class="lesson-meta">
+        <h2>React JS — Build the Student Registration Form</h2>
+        <div class="lesson-time">0:20 – 0:50 &nbsp;·&nbsp; 30 minutes</div>
+      </div>
+    </div>
+
+    <div class="label">How to explain React</div>
+    <div class="explain">
+      <span class="quote">"React is a JavaScript library made by Facebook. Instead of writing the same HTML 100 times, React lets you make components — reusable building blocks. Think of components like stamp molds. You create the mold once, then stamp it as many times as you want."</span>
+      <br><br>
+      <b>Analogy:</b> "Without React, building a website is like building each chair one by one by hand. With React, you create one chair design and manufacture it any number of times."
+    </div>
+
+    <div class="label">Step 1 — Create the React project</div>
+    <div class="cmd"><span class="prompt">$ </span>npx create-react-app student-registration<br>
+<span class="prompt">$ </span>cd student-registration<br>
+<span class="prompt">$ </span>npm start</div>
+
+    <div class="tip"><b>While it installs (2 mins):</b> Explain folder structure — src/ is where we work, public/ has index.html, node_modules has all packages.</div>
+
+    <div class="label">Step 2 — Install Axios for API calls</div>
+    <div class="cmd"><span class="prompt">$ </span>npm install axios</div>
+
+    <div class="explain"><b>What is Axios?</b> <span class="quote">"It's a tool that lets our React app talk to the Spring Boot backend. Like a phone — React uses Axios to call the server."</span></div>
+
+    <div class="label">Step 3 — Build the Registration Form</div>
+    <div class="file-label">src/RegistrationForm.js</div>
+    <div class="code-wrap">
+      <div class="code-top">
+        <div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div>
+        <div class="code-lang">React JSX</div>
+      </div>
+      <pre><span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">'react'</span>;
+<span class="kw">import</span> axios <span class="kw">from</span> <span class="str">'axios'</span>;
+<span class="kw">import</span> <span class="str">'./RegistrationForm.css'</span>;
+
+<span class="kw">function</span> <span class="fn">RegistrationForm</span>() {
+
+  <span class="cmt">// useState stores our form data</span>
+  <span class="kw">const</span> [formData, setFormData] = <span class="fn">useState</span>({
+    name: <span class="str">''</span>,
+    email: <span class="str">''</span>,
+    phone: <span class="str">''</span>,
+    course: <span class="str">'Full Stack Java'</span>
+  });
+
+  <span class="kw">const</span> [message, setMessage] = <span class="fn">useState</span>(<span class="str">''</span>);
+  <span class="kw">const</span> [loading, setLoading] = <span class="fn">useState</span>(<span class="kw">false</span>);
+
+  <span class="cmt">// This runs every time user types in any field</span>
+  <span class="kw">function</span> <span class="fn">handleChange</span>(e) {
+    setFormData({
+      ...formData,           <span class="cmt">// keep existing values</span>
+      [e.target.name]: e.target.value  <span class="cmt">// update changed field</span>
+    });
+  }
+
+  <span class="cmt">// This runs when user clicks Register button</span>
+  <span class="kw">async function</span> <span class="fn">handleSubmit</span>() {
+    <span class="kw">if</span> (!formData.name || !formData.email) {
+      <span class="fn">setMessage</span>(<span class="str">'Please fill name and email!'</span>);
+      <span class="kw">return</span>;
+    }
+
+    <span class="fn">setLoading</span>(<span class="kw">true</span>);
+    <span class="kw">try</span> {
+      <span class="cmt">// POST request to Spring Boot API</span>
+      <span class="kw">const</span> response = <span class="kw">await</span> axios.<span class="fn">post</span>(
+        <span class="str">'http://localhost:8080/api/students/register'</span>,
+        formData
+      );
+      <span class="fn">setMessage</span>(<span class="str">'✅ Registered successfully! Welcome, '</span> + formData.name);
+      <span class="fn">setFormData</span>({ name: <span class="str">''</span>, email: <span class="str">''</span>, phone: <span class="str">''</span>, course: <span class="str">'Full Stack Java'</span> });
+    } <span class="kw">catch</span> (error) {
+      <span class="fn">setMessage</span>(<span class="str">'❌ Error: '</span> + error.message);
+    }
+    <span class="fn">setLoading</span>(<span class="kw">false</span>);
+  }
+
+  <span class="kw">return</span> (
+    &lt;<span class="tag">div</span> className=<span class="str">"form-wrapper"</span>&gt;
+      &lt;<span class="tag">div</span> className=<span class="str">"form-card"</span>&gt;
+        &lt;<span class="tag">h1</span>&gt;Student Registration&lt;/<span class="tag">h1</span>&gt;
+        &lt;<span class="tag">p</span>&gt;Join MR Infotech Solutions — Full Stack Java with AI&lt;/<span class="tag">p</span>&gt;
+
+        &lt;<span class="tag">input</span>
+          name=<span class="str">"name"</span>
+          placeholder=<span class="str">"Your Full Name"</span>
+          value={formData.name}
+          onChange={handleChange}
+        /&gt;
+
+        &lt;<span class="tag">input</span>
+          name=<span class="str">"email"</span>
+          type=<span class="str">"email"</span>
+          placeholder=<span class="str">"Email Address"</span>
+          value={formData.email}
+          onChange={handleChange}
+        /&gt;
+
+        &lt;<span class="tag">input</span>
+          name=<span class="str">"phone"</span>
+          placeholder=<span class="str">"Phone Number"</span>
+          value={formData.phone}
+          onChange={handleChange}
+        /&gt;
+
+        &lt;<span class="tag">select</span> name=<span class="str">"course"</span> value={formData.course} onChange={handleChange}&gt;
+          &lt;<span class="tag">option</span>&gt;Full Stack Java&lt;/<span class="tag">option</span>&gt;
+          &lt;<span class="tag">option</span>&gt;Full Stack Java with AI&lt;/<span class="tag">option</span>&gt;
+          &lt;<span class="tag">option</span>&gt;React JS&lt;/<span class="tag">option</span>&gt;
+        &lt;/<span class="tag">select</span>&gt;
+
+        &lt;<span class="tag">button</span> onClick={handleSubmit} disabled={loading}&gt;
+          {loading ? <span class="str">'Registering...'</span> : <span class="str">'Register Now 🚀'</span>}
+        &lt;/<span class="tag">button</span>&gt;
+
+        {message &amp;&amp; &lt;<span class="tag">p</span> className=<span class="str">"msg"</span>&gt;{message}&lt;/<span class="tag">p</span>&gt;}
+      &lt;/<span class="tag">div</span>&gt;
+    &lt;/<span class="tag">div</span>&gt;
+  );
+}
+
+<span class="kw">export default</span> RegistrationForm;</pre>
+    </div>
+
+    <div class="label">Step 4 — CSS for the form</div>
+    <div class="file-label">src/RegistrationForm.css</div>
+    <div class="code-wrap">
+      <div class="code-top">
+        <div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div>
+        <div class="code-lang">CSS</div>
+      </div>
+      <pre><span class="prop">.form-wrapper</span> {
+  <span class="fn">min-height</span>: <span class="num">100vh</span>;
+  <span class="fn">background</span>: <span class="str">linear-gradient(135deg, #667eea 0%, #764ba2 100%)</span>;
+  <span class="fn">display</span>: <span class="str">flex</span>;
+  <span class="fn">align-items</span>: <span class="str">center</span>;
+  <span class="fn">justify-content</span>: <span class="str">center</span>;
+  <span class="fn">padding</span>: <span class="num">20px</span>;
+}
+
+<span class="prop">.form-card</span> {
+  <span class="fn">background</span>: <span class="str">white</span>;
+  <span class="fn">border-radius</span>: <span class="num">16px</span>;
+  <span class="fn">padding</span>: <span class="num">40px</span>;
+  <span class="fn">width</span>: <span class="num">100%</span>;
+  <span class="fn">max-width</span>: <span class="num">420px</span>;
+  <span class="fn">box-shadow</span>: <span class="num">0 20px 60px rgba(0,0,0,0.3)</span>;
+}
+
+<span class="prop">.form-card h1</span> {
+  <span class="fn">font-size</span>: <span class="num">1.8rem</span>;
+  <span class="fn">color</span>: <span class="str">#1a1a2e</span>;
+  <span class="fn">margin-bottom</span>: <span class="num">6px</span>;
+}
+
+<span class="prop">.form-card p</span> {
+  <span class="fn">color</span>: <span class="str">#666</span>;
+  <span class="fn">font-size</span>: <span class="num">14px</span>;
+  <span class="fn">margin-bottom</span>: <span class="num">24px</span>;
+}
+
+<span class="prop">input, select</span> {
+  <span class="fn">width</span>: <span class="num">100%</span>;
+  <span class="fn">padding</span>: <span class="num">12px 16px</span>;
+  <span class="fn">border</span>: <span class="num">2px solid #e8e8e8</span>;
+  <span class="fn">border-radius</span>: <span class="num">8px</span>;
+  <span class="fn">font-size</span>: <span class="num">14px</span>;
+  <span class="fn">margin-bottom</span>: <span class="num">14px</span>;
+  <span class="fn">transition</span>: <span class="str">border-color 0.2s</span>;
+  <span class="fn">outline</span>: <span class="str">none</span>;
+}
+
+<span class="prop">input:focus, select:focus</span> {
+  <span class="fn">border-color</span>: <span class="str">#667eea</span>;
+}
+
+<span class="prop">button</span> {
+  <span class="fn">width</span>: <span class="num">100%</span>;
+  <span class="fn">padding</span>: <span class="num">14px</span>;
+  <span class="fn">background</span>: <span class="str">linear-gradient(135deg, #667eea, #764ba2)</span>;
+  <span class="fn">color</span>: <span class="str">white</span>;
+  <span class="fn">border</span>: <span class="str">none</span>;
+  <span class="fn">border-radius</span>: <span class="num">8px</span>;
+  <span class="fn">font-size</span>: <span class="num">15px</span>;
+  <span class="fn">font-weight</span>: <span class="num">600</span>;
+  <span class="fn">cursor</span>: <span class="str">pointer</span>;
+  <span class="fn">transition</span>: <span class="str">transform 0.15s</span>;
+}
+
+<span class="prop">button:hover</span> { <span class="fn">transform</span>: <span class="num">translateY(-1px)</span>; }
+<span class="prop">button:disabled</span> { <span class="fn">opacity</span>: <span class="num">0.6</span>; <span class="fn">cursor</span>: <span class="str">not-allowed</span>; }
+
+<span class="prop">.msg</span> {
+  <span class="fn">margin-top</span>: <span class="num">14px</span>;
+  <span class="fn">padding</span>: <span class="num">10px 14px</span>;
+  <span class="fn">background</span>: <span class="str">#f0fdf4</span>;
+  <span class="fn">border-radius</span>: <span class="num">6px</span>;
+  <span class="fn">font-size</span>: <span class="num">13px</span>;
+  <span class="fn">color</span>: <span class="str">#166534</span>;
+}</pre>
+    </div>
+
+    <div class="tip"><b>Live demo moment:</b> Type in the form and show state updating in React DevTools. Say: <span style="color:#fff">"See how every keystroke updates the state? This is React's magic — the UI always reflects the data."</span></div>
+  </div>
+</div>
+
+<!-- =================== SPRING BOOT =================== -->
+<div id="springboot" class="section">
+  <div class="lesson">
+    <div class="lesson-header">
+      <div class="lesson-num">2</div>
+      <div class="lesson-meta">
+        <h2>Spring Boot — Build the Backend REST API</h2>
+        <div class="lesson-time">0:50 – 1:20 &nbsp;·&nbsp; 30 minutes</div>
+      </div>
+    </div>
+
+    <div class="label">How to explain</div>
+    <div class="explain">
+      <span class="quote">"Spring Boot is Java's most popular framework for building APIs. API means Application Programming Interface — it is a door between your React app and the database. React knocks on the door with data, Spring Boot opens it, processes the data, and saves it."</span>
+      <br><br>
+      <b>Real world:</b> "Swiggy's frontend is built in React. Their backend API is built in Java Spring Boot. When you order food, React sends the order to the Spring Boot API."
+    </div>
+
+    <div class="label">Step 1 — Create Spring Boot project</div>
+    <div class="explain">Go to <b>start.spring.io</b> and select:
+      <br>• Project: Maven &nbsp;• Language: Java &nbsp;• Spring Boot: 3.x
+      <br>• Dependencies: <b>Spring Web, Spring Data JPA, MySQL Driver, Lombok</b>
+      <br>Download and open in IntelliJ IDEA.
+    </div>
+
+    <div class="label">Step 2 — Student Model (Entity)</div>
+    <div class="file-label">src/main/java/.../model/Student.java</div>
+    <div class="code-wrap">
+      <div class="code-top">
+        <div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div>
+        <div class="code-lang">Java</div>
+      </div>
+      <pre><span class="kw">package</span> com.mrinfotech.model;
+
+<span class="kw">import</span> jakarta.persistence.*;
+<span class="kw">import</span> lombok.*;
+<span class="kw">import</span> java.time.LocalDateTime;
+
+<span class="ann">@Entity</span>                    <span class="cmt">// tells JPA this is a database table</span>
+<span class="ann">@Table</span>(name = <span class="str">"students"</span>)  <span class="cmt">// table name in MySQL</span>
+<span class="ann">@Data</span>                      <span class="cmt">// Lombok: auto generates getters/setters</span>
+<span class="ann">@NoArgsConstructor</span>
+<span class="ann">@AllArgsConstructor</span>
+<span class="kw">public class</span> <span class="cls">Student</span> {
+
+    <span class="ann">@Id</span>
+    <span class="ann">@GeneratedValue</span>(strategy = GenerationType.IDENTITY)
+    <span class="kw">private</span> Long id;        <span class="cmt">// auto-increment ID</span>
+
+    <span class="kw">private</span> String name;
+    <span class="kw">private</span> String email;
+    <span class="kw">private</span> String phone;
+    <span class="kw">private</span> String course;
+
+    <span class="ann">@Column</span>(name = <span class="str">"registered_at"</span>)
+    <span class="kw">private</span> LocalDateTime registeredAt;
+
+    <span class="ann">@PrePersist</span>             <span class="cmt">// runs before saving to DB</span>
+    <span class="kw">public void</span> <span class="fn">onCreate</span>() {
+        <span class="kw">this</span>.registeredAt = LocalDateTime.<span class="fn">now</span>();
+    }
+}</pre>
+    </div>
+
+    <div class="explain"><b>Explain @Entity:</b> <span class="quote">"This annotation tells Spring Boot: hey, this Java class is a database table. Each field becomes a column. You don't have to write SQL CREATE TABLE — Spring Boot does it for you!"</span></div>
+
+    <div class="label">Step 3 — Repository (Database Access)</div>
+    <div class="file-label">src/main/java/.../repository/StudentRepository.java</div>
+    <div class="code-wrap">
+      <div class="code-top">
+        <div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div>
+        <div class="code-lang">Java</div>
+      </div>
+      <pre><span class="kw">package</span> com.mrinfotech.repository;
+
+<span class="kw">import</span> com.mrinfotech.model.Student;
+<span class="kw">import</span> org.springframework.data.jpa.repository.JpaRepository;
+<span class="kw">import</span> org.springframework.stereotype.Repository;
+<span class="kw">import</span> java.util.List;
+
+<span class="ann">@Repository</span>
+<span class="kw">public interface</span> <span class="cls">StudentRepository</span> <span class="kw">extends</span> JpaRepository&lt;<span class="cls">Student</span>, Long&gt; {
+
+    <span class="cmt">// JPA gives these methods FOR FREE — no code needed:</span>
+    <span class="cmt">// save(student)      → INSERT into students</span>
+    <span class="cmt">// findAll()          → SELECT * FROM students</span>
+    <span class="cmt">// findById(id)       → SELECT * WHERE id=?</span>
+    <span class="cmt">// deleteById(id)     → DELETE WHERE id=?</span>
+
+    <span class="cmt">// Custom query — just write the method name!</span>
+    List&lt;<span class="cls">Student</span>&gt; <span class="fn">findByCourse</span>(String course);
+    List&lt;<span class="cls">Student</span>&gt; <span class="fn">findByEmail</span>(String email);
+}</pre>
+    </div>
+
+    <div class="tip"><b>Wow moment:</b> <span style="color:#fff">Say "I didn't write a single SQL query. JPA reads the method name findByCourse and automatically generates the SQL. This is the power of Spring Data JPA!"</span></div>
+
+    <div class="label">Step 4 — Service Layer</div>
+    <div class="file-label">src/main/java/.../service/StudentService.java</div>
+    <div class="code-wrap">
+      <div class="code-top">
+        <div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div>
+        <div class="code-lang">Java</div>
+      </div>
+      <pre><span class="kw">package</span> com.mrinfotech.service;
+
+<span class="kw">import</span> com.mrinfotech.model.Student;
+<span class="kw">import</span> com.mrinfotech.repository.StudentRepository;
+<span class="kw">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="kw">import</span> org.springframework.stereotype.Service;
+<span class="kw">import</span> java.util.List;
+
+<span class="ann">@Service</span>
+<span class="kw">public class</span> <span class="cls">StudentService</span> {
+
+    <span class="ann">@Autowired</span>
+    <span class="kw">private</span> <span class="cls">StudentRepository</span> repo;
+
+    <span class="kw">public</span> <span class="cls">Student</span> <span class="fn">registerStudent</span>(<span class="cls">Student</span> student) {
+        <span class="kw">return</span> repo.<span class="fn">save</span>(student);  <span class="cmt">// saves to MySQL</span>
+    }
+
+    <span class="kw">public</span> List&lt;<span class="cls">Student</span>&gt; <span class="fn">getAllStudents</span>() {
+        <span class="kw">return</span> repo.<span class="fn">findAll</span>();       <span class="cmt">// gets all students</span>
+    }
+
+    <span class="kw">public</span> List&lt;<span class="cls">Student</span>&gt; <span class="fn">getByCourse</span>(String course) {
+        <span class="kw">return</span> repo.<span class="fn">findByCourse</span>(course);
+    }
+}</pre>
+    </div>
+
+    <div class="label">Step 5 — Controller (REST API Endpoints)</div>
+    <div class="file-label">src/main/java/.../controller/StudentController.java</div>
+    <div class="code-wrap">
+      <div class="code-top">
+        <div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div>
+        <div class="code-lang">Java</div>
+      </div>
+      <pre><span class="kw">package</span> com.mrinfotech.controller;
+
+<span class="kw">import</span> com.mrinfotech.model.Student;
+<span class="kw">import</span> com.mrinfotech.service.StudentService;
+<span class="kw">import</span> org.springframework.beans.factory.annotation.Autowired;
+<span class="kw">import</span> org.springframework.web.bind.annotation.*;
+<span class="kw">import</span> java.util.List;
+
+<span class="ann">@RestController</span>             <span class="cmt">// this class handles HTTP requests</span>
+<span class="ann">@RequestMapping</span>(<span class="str">"/api/students"</span>)
+<span class="ann">@CrossOrigin</span>(origins = <span class="str">"*"</span>) <span class="cmt">// allow React to call this API</span>
+<span class="kw">public class</span> <span class="cls">StudentController</span> {
+
+    <span class="ann">@Autowired</span>
+    <span class="kw">private</span> <span class="cls">StudentService</span> service;
+
+    <span class="cmt">// POST /api/students/register</span>
+    <span class="ann">@PostMapping</span>(<span class="str">"/register"</span>)
+    <span class="kw">public</span> <span class="cls">Student</span> <span class="fn">register</span>(<span class="ann">@RequestBody</span> <span class="cls">Student</span> student) {
+        System.out.<span class="fn">println</span>(<span class="str">"New registration: "</span> + student.<span class="fn">getName</span>());
+        <span class="kw">return</span> service.<span class="fn">registerStudent</span>(student);
+    }
+
+    <span class="cmt">// GET /api/students/all</span>
+    <span class="ann">@GetMapping</span>(<span class="str">"/all"</span>)
+    <span class="kw">public</span> List&lt;<span class="cls">Student</span>&gt; <span class="fn">getAllStudents</span>() {
+        <span class="kw">return</span> service.<span class="fn">getAllStudents</span>();
+    }
+
+    <span class="cmt">// DELETE /api/students/1</span>
+    <span class="ann">@DeleteMapping</span>(<span class="str">"/{id}"</span>)
+    <span class="kw">public</span> String <span class="fn">deleteStudent</span>(<span class="ann">@PathVariable</span> Long id) {
+        <span class="kw">return</span> <span class="str">"Student "</span> + id + <span class="str">" deleted"</span>;
+    }
+
+    <span class="cmt">// GET /api/students/test</span>
+    <span class="ann">@GetMapping</span>(<span class="str">"/test"</span>)
+    <span class="kw">public</span> String <span class="fn">test</span>() {
+        <span class="kw">return</span> <span class="str">"Spring Boot API is running! ✅"</span>;
+    }
+}</pre>
+    </div>
+
+    <div class="warn"><b>Test with Postman before connecting React:</b> Open Postman → POST to http://localhost:8080/api/students/register → Body: raw JSON → Send. Show students the 200 OK response.</div>
+
+    <div class="label">Postman test JSON body</div>
+    <div class="code-wrap">
+      <div class="code-top">
+        <div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div>
+        <div class="code-lang">JSON</div>
+      </div>
+      <pre>{
+  <span class="str">"name"</span>: <span class="str">"Rahul Sharma"</span>,
+  <span class="str">"email"</span>: <span class="str">"rahul@gmail.com"</span>,
+  <span class="str">"phone"</span>: <span class="str">"9876543210"</span>,
+  <span class="str">"course"</span>: <span class="str">"Full Stack Java with AI"</span>
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- =================== MYSQL =================== -->
+<div id="mysql" class="section">
+  <div class="lesson">
+    <div class="lesson-header">
+      <div class="lesson-num">3</div>
+      <div class="lesson-meta">
+        <h2>MySQL — Connect the Database</h2>
+        <div class="lesson-time">1:20 – 1:40 &nbsp;·&nbsp; 20 minutes</div>
+      </div>
+    </div>
+
+    <div class="label">How to explain</div>
+    <div class="explain">
+      <span class="quote">"Database is permanent storage. When your phone runs out of battery and you restart it — WhatsApp messages are still there. That's because they are stored in a database, not in phone memory. Every app you use — Instagram, Flipkart, YouTube — all store data in a database."</span>
+    </div>
+
+    <div class="label">Step 1 — Create MySQL database</div>
+    <div class="code-wrap">
+      <div class="code-top">
+        <div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div>
+        <div class="code-lang">SQL</div>
+      </div>
+      <pre><span class="cmt">-- Open MySQL Workbench or command line</span>
+<span class="kw">CREATE DATABASE</span> mrinfotech_db;
+<span class="kw">USE</span> mrinfotech_db;
+
+<span class="cmt">-- Spring Boot will auto-create the table</span>
+<span class="cmt">-- But let's see what it creates:</span>
+<span class="kw">SHOW TABLES</span>;
+<span class="kw">DESCRIBE</span> students;
+
+<span class="cmt">-- View all registered students</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> students;
+
+<span class="cmt">-- Count students per course</span>
+<span class="kw">SELECT</span> course, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> total
+<span class="kw">FROM</span> students
+<span class="kw">GROUP BY</span> course;</pre>
+    </div>
+
+    <div class="label">Step 2 — Configure Spring Boot to connect MySQL</div>
+    <div class="file-label">src/main/resources/application.properties</div>
+    <div class="code-wrap">
+      <div class="code-top">
+        <div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div>
+        <div class="code-lang">Properties</div>
+      </div>
+      <pre><span class="cmt"># Database connection</span>
+spring.datasource.url=jdbc:mysql://localhost:3306/mrinfotech_db
+spring.datasource.username=root
+spring.datasource.password=your_password
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+<span class="cmt"># JPA / Hibernate settings</span>
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQL8Dialect
+
+<span class="cmt"># Server port</span>
+server.port=8080
+
+<span class="cmt"># App name</span>
+spring.application.name=student-registration-api</pre>
+    </div>
+
+    <div class="explain">
+      <b>ddl-auto=update</b> means: if the table doesn't exist, create it. If it exists, update it. You never have to write CREATE TABLE SQL yourself!
+    </div>
+
+    <div class="label">Step 3 — Full flow test</div>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div class="step-text">Start Spring Boot — check console says <b>"Started Application in X seconds"</b></div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-text">Open MySQL Workbench — run <b>SHOW TABLES</b> — students table appears automatically!</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-text">Use Postman to POST a student — check MySQL: <b>SELECT * FROM students</b> — data appears!</div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-text">Now open React form — submit — data goes React → Spring Boot → MySQL. Full stack working!</div></div>
+    </div>
+
+    <div class="tip"><b>This is the biggest wow moment!</b> Show data appearing in MySQL Workbench after submitting the React form. Students literally see the full stack working end to end. This is what converts them to enroll!</div>
+  </div>
+</div>
+
+<!-- =================== GITHUB =================== -->
+<div id="github" class="section">
+  <div class="lesson">
+    <div class="lesson-header">
+      <div class="lesson-num">4</div>
+      <div class="lesson-meta">
+        <h2>GitHub — Push Your Project Online</h2>
+        <div class="lesson-time">1:40 – 2:00 &nbsp;·&nbsp; 20 minutes</div>
+      </div>
+    </div>
+
+    <div class="label">How to explain</div>
+    <div class="explain">
+      <span class="quote">"GitHub is Google Drive for your code — but 100x more powerful. Every company in the world uses GitHub. When you apply for a job, HR will Google your name and check your GitHub profile. A good GitHub profile with real projects can get you a job faster than a good resume."</span>
+      <br><br>
+      <b>Show your own GitHub profile</b> with green contribution graph. Say: <span class="quote">"Each green square = one day I committed code. Companies look for this. It shows you code regularly."</span>
+    </div>
+
+    <div class="label">Step 1 — Initialize Git in React project</div>
+    <div class="cmd">
+      <span class="prompt">$ </span>cd student-registration<br>
+      <span class="prompt">$ </span>git init<br>
+      <span class="prompt">$ </span>git add .<br>
+      <span class="prompt">$ </span>git commit -m "feat: initial student registration form"
+    </div>
+
+    <div class="label">Step 2 — Create repo on GitHub and push</div>
+    <div class="cmd">
+      <span class="prompt">$ </span>git remote add origin https://github.com/yourusername/student-registration.git<br>
+      <span class="prompt">$ </span>git branch -M main<br>
+      <span class="prompt">$ </span>git push -u origin main
+    </div>
+
+    <div class="label">Step 3 — Push Spring Boot project separately</div>
+    <div class="cmd">
+      <span class="prompt">$ </span>cd student-registration-api<br>
+      <span class="prompt">$ </span>git init<br>
+      <span class="prompt">$ </span>git add .<br>
+      <span class="prompt">$ </span>git commit -m "feat: spring boot REST API with MySQL"<br>
+      <span class="prompt">$ </span>git remote add origin https://github.com/yourusername/student-api.git<br>
+      <span class="prompt">$ </span>git push -u origin main
+    </div>
+
+    <div class="label">Git commands students must memorize</div>
+    <table>
+      <tr><th>Command</th><th>What it does</th></tr>
+      <tr><td>git init</td><td>Start tracking a project with Git</td></tr>
+      <tr><td>git add .</td><td>Stage all changed files</td></tr>
+      <tr><td>git commit -m "msg"</td><td>Save a snapshot with a message</td></tr>
+      <tr><td>git push</td><td>Upload to GitHub</td></tr>
+      <tr><td>git pull</td><td>Download latest from GitHub</td></tr>
+      <tr><td>git status</td><td>See what files changed</td></tr>
+      <tr><td>git log</td><td>See commit history</td></tr>
+      <tr><td>git clone URL</td><td>Download a project from GitHub</td></tr>
+    </table>
+
+    <div class="tip"><b>Daily habit to teach:</b> <span style="color:#fff">"Every evening before you sleep — git add . → git commit → git push. This keeps your profile green and your code safe."</span></div>
+  </div>
+</div>
+
+<!-- =================== DEPLOY =================== -->
+<div id="deploy" class="section">
+  <div class="lesson">
+    <div class="lesson-header">
+      <div class="lesson-num">5</div>
+      <div class="lesson-meta">
+        <h2>Deployment — Make it Live on the Internet</h2>
+        <div class="lesson-time">2:00 – 2:20 &nbsp;·&nbsp; 20 minutes</div>
+      </div>
+    </div>
+
+    <div class="label">How to explain</div>
+    <div class="explain">
+      <span class="quote">"Right now this app runs only on MY laptop. If I close my laptop, nobody can access it. Deployment means putting the app on a server — a computer that runs 24/7 somewhere in the world. After deployment, ANYONE — in Mumbai, Dubai, USA — can open your app."</span>
+    </div>
+
+    <div class="label">Deploy Spring Boot to Railway (Free)</div>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div class="step-text">Go to <b>railway.app</b> → Sign in with GitHub account</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-text">Click <b>New Project</b> → Deploy from GitHub repo → Select student-api repo</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-text">Railway detects Java → click <b>Add MySQL</b> database service</div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-text">Copy DATABASE_URL from MySQL service → add as environment variable</div></div>
+      <div class="step"><div class="step-n">5</div><div class="step-text">Click <b>Deploy</b> → wait 2 min → get URL like <b>student-api.railway.app</b></div></div>
+    </div>
+
+    <div class="label">Update React to use Railway URL</div>
+    <div class="file-label">src/RegistrationForm.js — update API URL</div>
+    <div class="code-wrap">
+      <div class="code-top">
+        <div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div>
+        <div class="code-lang">React JSX</div>
+      </div>
+      <pre><span class="cmt">// Before (local development):</span>
+<span class="kw">const</span> API_URL = <span class="str">'http://localhost:8080/api/students'</span>;
+
+<span class="cmt">// After (production — Railway URL):</span>
+<span class="kw">const</span> API_URL = <span class="str">'https://student-api.railway.app/api/students'</span>;
+
+<span class="cmt">// Better practice — use environment variable:</span>
+<span class="kw">const</span> API_URL = process.env.<span class="fn">REACT_APP_API_URL</span>
+  || <span class="str">'http://localhost:8080/api/students'</span>;</pre>
+    </div>
+
+    <div class="label">Deploy React to Vercel (Free)</div>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div class="step-text">Go to <b>vercel.com</b> → Sign in with GitHub</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-text">Click <b>Add New Project</b> → Import student-registration GitHub repo</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-text">Add Environment Variable: <b>REACT_APP_API_URL</b> = Railway URL</div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-text">Click <b>Deploy</b> → 60 seconds → get URL like <b>student-reg.vercel.app</b></div></div>
+      <div class="step"><div class="step-n">5</div><div class="step-text"><b>Share URL in WhatsApp group</b> → students open on phone → register themselves!</div></div>
+    </div>
+
+    <div class="tip"><b>Most memorable moment of the 2 days:</b> When students register themselves from their own phones on the live URL — and you show their data appearing in the database in real time. This is what makes them say "I want to learn this!"</div>
+  </div>
+</div>
+
+<!-- =================== AI TOOLS =================== -->
+<div id="ai" class="section">
+  <div class="lesson">
+    <div class="lesson-header">
+      <div class="lesson-num">6</div>
+      <div class="lesson-meta">
+        <h2>AI Tools — Code Faster with AI</h2>
+        <div class="lesson-time">2:20 – 2:40 &nbsp;·&nbsp; 20 minutes</div>
+      </div>
+    </div>
+
+    <div class="label">How to explain</div>
+    <div class="explain">
+      <span class="quote">"AI is not going to replace developers. But developers who use AI WILL replace developers who don't. AI is like having a brilliant co-developer sitting next to you 24/7, who knows everything, never gets tired, and never judges you for asking simple questions."</span>
+    </div>
+
+    <div class="label">Demo 1 — ChatGPT for debugging</div>
+    <div class="explain">
+      Show a real error in the console. Copy the error message. Paste into ChatGPT. Show the instant explanation and fix. Say: <span class="quote">"I used to spend 2 hours debugging this type of error. With ChatGPT — 30 seconds."</span>
+    </div>
+    <div class="code-wrap">
+      <div class="code-top">
+        <div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div>
+        <div class="code-lang">Prompt examples for ChatGPT</div>
+      </div>
+      <pre><span class="cmt">// Debug error:</span>
+<span class="str">"I am getting this error in my Spring Boot app:
+'Access to XMLHttpRequest at localhost:8080 from origin 
+localhost:3000 has been blocked by CORS policy'
+How do I fix this?"</span>
+
+<span class="cmt">// Generate code:</span>
+<span class="str">"Write a Spring Boot REST API endpoint that accepts 
+a student object and saves it to MySQL using JPA"</span>
+
+<span class="cmt">// Explain code:</span>
+<span class="str">"Explain this Java code to me like I am a beginner:
+@Autowired
+private StudentRepository repo;"</span>
+
+<span class="cmt">// SQL help:</span>
+<span class="str">"Write a MySQL query to find all students who 
+registered in the last 7 days, grouped by course"</span></pre>
+    </div>
+
+    <div class="label">Demo 2 — Add ChatGPT API to your project</div>
+    <div class="explain">
+      This is the "AI" part of the course. Show how to add an AI chatbot to the Student Registration App. Students find this extremely exciting because they have never built anything with AI before.
+    </div>
+    <div class="file-label">src/AIHelper.js — Add AI course advisor chatbot</div>
+    <div class="code-wrap">
+      <div class="code-top">
+        <div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div>
+        <div class="code-lang">React JSX</div>
+      </div>
+      <pre><span class="kw">import</span> { useState } <span class="kw">from</span> <span class="str">'react'</span>;
+<span class="kw">import</span> axios <span class="kw">from</span> <span class="str">'axios'</span>;
+
+<span class="kw">function</span> <span class="fn">AIAdvisor</span>() {
+  <span class="kw">const</span> [question, setQuestion] = <span class="fn">useState</span>(<span class="str">''</span>);
+  <span class="kw">const</span> [answer, setAnswer] = <span class="fn">useState</span>(<span class="str">''</span>);
+  <span class="kw">const</span> [loading, setLoading] = <span class="fn">useState</span>(<span class="kw">false</span>);
+
+  <span class="kw">async function</span> <span class="fn">askAI</span>() {
+    <span class="fn">setLoading</span>(<span class="kw">true</span>);
+    <span class="kw">try</span> {
+      <span class="kw">const</span> response = <span class="kw">await</span> axios.<span class="fn">post</span>(
+        <span class="str">'https://api.openai.com/v1/chat/completions'</span>,
+        {
+          model: <span class="str">'gpt-3.5-turbo'</span>,
+          messages: [
+            {
+              role: <span class="str">'system'</span>,
+              content: <span class="str">'You are a course advisor for MR Infotech Solutions. 
+              Help students decide which course to join. 
+              Be friendly and encouraging.'</span>
+            },
+            {
+              role: <span class="str">'user'</span>,
+              content: question
+            }
+          ]
+        },
+        {
+          headers: {
+            <span class="str">'Authorization'</span>: <span class="str">`Bearer ${process.env.REACT_APP_OPENAI_KEY}`</span>,
+            <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span>
+          }
+        }
+      );
+
+      <span class="fn">setAnswer</span>(response.data.choices[<span class="num">0</span>].message.content);
+    } <span class="kw">catch</span> (err) {
+      <span class="fn">setAnswer</span>(<span class="str">'Error: '</span> + err.message);
+    }
+    <span class="fn">setLoading</span>(<span class="kw">false</span>);
+  }
+
+  <span class="kw">return</span> (
+    &lt;<span class="tag">div</span> className=<span class="str">"ai-box"</span>&gt;
+      &lt;<span class="tag">h3</span>&gt;🤖 AI Course Advisor&lt;/<span class="tag">h3</span>&gt;
+      &lt;<span class="tag">input</span>
+        placeholder=<span class="str">"Ask: Which course is right for me?"</span>
+        value={question}
+        onChange={e =&gt; <span class="fn">setQuestion</span>(e.target.value)}
+      /&gt;
+      &lt;<span class="tag">button</span> onClick={askAI}&gt;{loading ? <span class="str">'Thinking...'</span> : <span class="str">'Ask AI'</span>}&lt;/<span class="tag">button</span>&gt;
+      {answer &amp;&amp; &lt;<span class="tag">p</span> className=<span class="str">"ai-answer"</span>&gt;{answer}&lt;/<span class="tag">p</span>&gt;}
+    &lt;/<span class="tag">div</span>&gt;
+  );
+}
+
+<span class="kw">export default</span> AIAdvisor;</pre>
+    </div>
+
+    <div class="tip"><b>Say this:</b> <span style="color:#fff">"In the full course you will build 5 projects with AI integration. Resume scanner, AI chatbot, smart job portal — these are things companies in 2025 are hiring for right now."</span></div>
+  </div>
+</div>
+
+<!-- =================== ENROLLMENT =================== -->
+<div id="enroll" class="section">
+  <div class="lesson">
+    <div class="lesson-header">
+      <div class="lesson-num">7</div>
+      <div class="lesson-meta">
+        <h2>Closing — Enrollment Script (Last 20 Minutes)</h2>
+        <div class="lesson-time">2:40 – 3:00 &nbsp;·&nbsp; 20 minutes</div>
+      </div>
+    </div>
+
+    <div class="label">What to say — exact script</div>
+    <div class="explain">
+      <span class="quote">"In 2 days you went from zero to building a live full stack app with a database and AI — deployed on the internet. And this was just the demo. In 3 months, you will build 5 complete projects, learn everything on this board, and walk out job-ready."</span>
+      <br><br>
+      <span class="quote">"The question is not 'should I learn this?' — the question is 'can I afford NOT to learn this?' Java Full Stack developers earn minimum 3 to 6 lakhs as freshers in India. Some of my previous students got placed within 2 months of completing the course."</span>
+    </div>
+
+    <div class="label">Course offer to announce</div>
+    <div class="enroll-card">
+      <h2>Full Stack Java with AI — Batch Details</h2>
+      <p>Share this with students verbally and on the WhatsApp group</p>
+      <div class="enroll-grid">
+        <div class="enroll-item"><div class="ei-label">Duration</div><div class="ei-val">3 Months</div></div>
+        <div class="enroll-item"><div class="ei-label">Mode</div><div class="ei-val">Offline / Online</div></div>
+        <div class="enroll-item"><div class="ei-label">Batch starts</div><div class="ei-val">Announce your date</div></div>
+        <div class="enroll-item"><div class="ei-label">Seats</div><div class="ei-val">Limited — 20 max</div></div>
+        <div class="enroll-item"><div class="ei-label">Projects built</div><div class="ei-val">5 real projects</div></div>
+        <div class="enroll-item"><div class="ei-label">Certificate</div><div class="ei-val">On completion</div></div>
+        <div class="enroll-item"><div class="ei-label">Placement help</div><div class="ei-val">Resume + Mock interviews</div></div>
+        <div class="enroll-item"><div class="ei-label">Contact</div><div class="ei-val">+91 7385946362</div></div>
+      </div>
+    </div>
+
+    <div class="label">Urgency close — say this at the end</div>
+    <div class="explain">
+      <span class="quote">"I am only taking 20 students in this batch because I want to give personal attention to everyone. We have [X] seats left. If you register today, I will give you access to all Day 1 and Day 2 recordings plus the complete project code on GitHub — for free."</span>
+      <br><br>
+      <b>Then be silent.</b> Don't keep talking. Let students think. Have a registration form ready on paper or Google Form on a tablet. Collect phone numbers and names immediately.
+    </div>
+
+    <div class="label">Q&A — common questions and answers</div>
+    <table>
+      <tr><th>Student asks</th><th>Your answer</th></tr>
+      <tr><td>I have no coding background</td><td>"This course starts from absolute zero. Day 1 we start with HTML. No prior knowledge needed."</td></tr>
+      <tr><td>Can I get a job after this?</td><td>"We teach exactly what companies ask in interviews. Plus resume help and mock interviews are included."</td></tr>
+      <tr><td>Is it online or offline?</td><td>"Both options available. Online students get recorded sessions so they never miss a class."</td></tr>
+      <tr><td>How much time per day?</td><td>"2 hours per day is enough. On weekends we do extra projects and doubt clearing."</td></tr>
+      <tr><td>What after this course?</td><td>"You can join as a Junior Developer, do freelance projects, or build your own startup idea."</td></tr>
+    </table>
+
+    <div class="tip"><b>Final action:</b> Share the live URL of today's project in the WhatsApp group. Say: <span style="color:#fff">"This is what YOU will build on Day 1 of the actual course. Bookmark it. Show your parents. This is your future."</span></div>
+  </div>
+</div>
+
+<script>
+  function show(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
