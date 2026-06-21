@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Day 1 — Full Stack Java with AI Demo Class</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700&display=swap');
+  :root {
+    --bg: #0f1117; --surface: #161b27; --surface2: #1e2535;
+    --border: #2a3448; --text: #e8eaf0; --muted: #8892a4;
+    --accent: #f5a623; --accent2: #4f9eff; --green: #3ecf8e;
+    --purple: #a78bfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 15px; line-height: 1.7; }
+  .hero { background: linear-gradient(135deg, #1a0e00 0%, #0f1117 60%); border-bottom: 1px solid var(--border); padding: 3rem 2rem 2rem; text-align: center; position: relative; overflow: hidden; }
+  .hero::before { content: ''; position: absolute; top: -60px; left: 50%; transform: translateX(-50%); width: 400px; height: 200px; background: radial-gradient(ellipse, rgba(245,166,35,0.12) 0%, transparent 70%); pointer-events: none; }
+  .day-pill { display: inline-block; background: rgba(245,166,35,0.15); color: var(--accent); border: 1px solid rgba(245,166,35,0.3); border-radius: 20px; padding: 4px 16px; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1rem; }
+  .hero h1 { font-size: 2.2rem; font-weight: 700; color: #fff; margin-bottom: 0.5rem; line-height: 1.2; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); font-size: 15px; max-width: 520px; margin: 0 auto 1.5rem; }
+  .timeline-strip { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; margin-top: 1.5rem; }
+  .t-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; font-size: 11px; color: var(--muted); }
+  .t-chip strong { color: var(--text); }
+  .sticky-nav { position: sticky; top: 0; z-index: 100; background: rgba(15,17,23,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 0.6rem 1.5rem; display: flex; gap: 6px; overflow-x: auto; }
+  .nav-btn { background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 5px 12px; font-size: 12px; color: var(--muted); cursor: pointer; white-space: nowrap; font-family: 'Inter', sans-serif; transition: all 0.15s; }
+  .nav-btn:hover { border-color: var(--border); color: var(--text); }
+  .nav-btn.active { background: var(--surface2); border-color: var(--accent); color: var(--accent); }
+  .section { display: none; max-width: 900px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+  .section.active { display: block; }
+  .lesson { margin-bottom: 2.5rem; }
+  .lesson-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border); }
+  .lesson-num { width: 32px; height: 32px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--accent); flex-shrink: 0; }
+  .lesson-meta h2 { font-size: 16px; font-weight: 600; color: #fff; line-height: 1.3; }
+  .lesson-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .explain { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; font-size: 13.5px; line-height: 1.75; color: #c8d0e0; }
+  .explain .quote { color: var(--accent); font-weight: 500; }
+  .explain b { color: #fff; font-weight: 500; }
+  .tip { background: rgba(62,207,142,0.08); border-left: 3px solid var(--green); border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 13px; color: #a8f0d0; margin-bottom: 12px; }
+  .tip b { color: var(--green); }
+  .warn { background: rgba(79,158,255,0.08); border-left: 3px solid var(--accent2); border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 13px; color: #b0d4ff; margin-bottom: 12px; }
+  .warn b { color: var(--accent2); }
+  .code-wrap { margin: 12px 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+  .code-top { background: #1a2030; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); }
+  .code-lang { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .code-dots { display: flex; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .d-r { background: #ff5f57; } .d-y { background: #febc2e; } .d-g { background: #28c840; }
+  pre { background: #111827; padding: 16px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.85; }
+  .kw { color: #c792ea; } .fn { color: #82aaff; } .str { color: #c3e88d; } .num { color: #f78c6c; }
+  .cmt { color: #546e7a; font-style: italic; } .tag { color: #89ddff; } .ann { color: #ffcb6b; }
+  .prop { color: #f07178; } .cls { color: #ffcb6b; }
+  .steps { margin: 12px 0; }
+  .step { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+  .step:last-child { border-bottom: none; }
+  .step-n { min-width: 22px; height: 22px; background: rgba(245,166,35,0.15); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--accent); margin-top: 2px; }
+  .step-text { color: #c8d0e0; line-height: 1.6; }
+  .step-text b { color: #fff; font-weight: 500; }
+  .label { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  .file-label { display: inline-block; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent); margin-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 12px 0; }
+  th { background: var(--surface2); color: var(--muted); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--border); color: #c8d0e0; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { color: var(--accent); font-weight: 500; }
+  .career-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .career-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+  .career-card .role { font-size: 13px; font-weight: 600; color: #fff; margin-bottom: 4px; }
+  .career-card .salary { font-size: 20px; font-weight: 700; color: var(--green); }
+  .career-card .exp { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .analogy-box { background: linear-gradient(135deg, rgba(245,166,35,0.08), rgba(79,158,255,0.05)); border: 1px solid rgba(245,166,35,0.2); border-radius: 10px; padding: 14px 16px; margin: 12px 0; font-size: 13.5px; color: #c8d0e0; line-height: 1.75; }
+  .analogy-box .title { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .whatsapp-box { background: rgba(37,211,102,0.08); border: 1px solid rgba(37,211,102,0.2); border-radius: 10px; padding: 14px 16px; margin: 12px 0; font-size: 13.5px; color: #a8f0d0; line-height: 1.8; }
+  .whatsapp-box .wt { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #25d366; margin-bottom: 6px; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="day-pill">Day 1 — Demo Class Guide</div>
+  <h1>Web Fundamentals <span>&amp;</span> Java Basics</h1>
+  <p>Full Stack Java with AI — HTML, CSS, JavaScript, Java, Career Talk at MR Infotech Solutions</p>
+  <div class="timeline-strip">
+    <div class="t-chip"><strong>0:00</strong> Welcome</div>
+    <div class="t-chip"><strong>0:20</strong> Full Stack?</div>
+    <div class="t-chip"><strong>0:40</strong> HTML</div>
+    <div class="t-chip"><strong>1:10</strong> CSS</div>
+    <div class="t-chip"><strong>1:40</strong> JavaScript</div>
+    <div class="t-chip"><strong>2:10</strong> Java</div>
+    <div class="t-chip"><strong>2:40</strong> Career Talk</div>
+    <div class="t-chip"><strong>2:55</strong> Day 2 Preview</div>
+  </div>
+</div>
+
+<nav class="sticky-nav">
+  <button class="nav-btn active" onclick="show('welcome',this)">Welcome</button>
+  <button class="nav-btn" onclick="show('fullstack',this)">Full Stack?</button>
+  <button class="nav-btn" onclick="show('html',this)">HTML</button>
+  <button class="nav-btn" onclick="show('css',this)">CSS</button>
+  <button class="nav-btn" onclick="show('javascript',this)">JavaScript</button>
+  <button class="nav-btn" onclick="show('java',this)">Java</button>
+  <button class="nav-btn" onclick="show('career',this)">Career Talk</button>
+  <button class="nav-btn" onclick="show('preview',this)">Day 2 Preview</button>
+</nav>
+
+<!-- WELCOME -->
+<div id="welcome" class="section active">
+  <div class="lesson">
+    <div class="lesson-header">
+      <div class="lesson-num">0</div>
+      <div class="lesson-meta">
+        <h2>Welcome &amp; Introduction — Set the Energy</h2>
+        <div class="lesson-time">0:00 – 0:20 &nbsp;·&nbsp; 20 minutes</div>
+      </div>
+    </div>
+    <div class="label">Opening script — say this word for word</div>
+    <div class="explain">
+      <span class="quote">"Welcome everyone to MR Infotech Solutions! I am really happy you are here today. You have taken the first step — and that first step is the hardest one. Most people think about learning coding for years but never start. You started today. That already makes you different."</span>
+      <br><br>
+      <span class="quote">"In the next 2 days I am going to show you what full stack development actually looks like — not theory, not slides — real live code running in front of your eyes. By end of Day 2, you will have seen a complete working app go from zero to deployed on the internet."</span>
+    </div>
+    <div class="label">Introduce yourself</div>
+    <div class="explain">
+      Share your own story. <b>Keep it real and relatable.</b><br>
+      • How you started coding<br>
+      • What mistakes you made early on<br>
+      • What changed when you learned the right skills<br>
+      • Why you started MR Infotech Solutions / Nandigram Institute<br><br>
+      <span class="quote">"I am not here to just teach you syntax. I am here to change your career direction. Everything I teach comes from real industry experience — not just books."</span>
+    </div>
+    <div class="label">Student intro round — make it fun</div>
+    <div class="explain">
+      Ask each student: <b>Name, current status (student/working), and one reason why they came today.</b><br><br>
+      Write all names on the board. It makes students feel seen and creates a classroom community from minute 1.
+    </div>
+    <div class="label">Setup checklist right now</div>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div class="step-text">Ask everyone to <b>join the WhatsApp group</b> right now — share QR code on screen</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-text">Share <b>VS Code download link</b> in the group — code.visualstudio.com</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-text">Ask them to open a browser — <b>Chrome preferred</b></div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-text">Tell them: <b>"Don't worry about installing anything today — just watch and understand"</b></div></div>
+    </div>
+    <div class="whatsapp-box">
+      <div class="wt">WhatsApp group message to send right now</div>
+      "Welcome to MR Infotech Solutions Demo Class! 🎉<br>
+      Today: HTML, CSS, JS, Java basics<br>
+      Tomorrow: Build + Deploy a real project<br>
+      Ask any question here anytime. Let's go! 🚀"
+    </div>
+    <div class="tip"><b>Energy tip:</b> The first 20 minutes sets the tone for both days. Be enthusiastic, use student names. A warm opening creates trust that makes them enroll at the end.</div>
+  </div>
+</div>
+
+<!-- FULL STACK -->
+<div id="fullstack" class="section">
+  <div class="lesson">
+    <div class="lesson-header">
+      <div class="lesson-num">1</div>
+      <div class="lesson-meta">
+        <h2>What is Full Stack Development?</h2>
+        <div class="lesson-time">0:20 – 0:40 &nbsp;·&nbsp; 20 minutes</div>
+      </div>
+    </div>
+    <div class="label">How to explain — open Zomato live</div>
+    <div class="explain">
+      Open <b>zomato.com</b> in your browser. Say:<br><br>
+      <span class="quote">"Look at this website. Everything you SEE — these buttons, images, colors, the search bar, the restaurant cards — all of this is called the FRONTEND. This is what the user sees and touches."</span><br><br>
+      <span class="quote">"Now when you click Order Now — your order goes to a SERVER. That server checks if the restaurant is open, calculates price, finds a delivery boy. That is the BACKEND."</span><br><br>
+      <span class="quote">"Your order history — even after uninstalling the app — is still there. That is the DATABASE."</span><br><br>
+      <b>A Full Stack Developer builds all 3 layers — Frontend, Backend, and Database.</b>
+    </div>
+    <div class="analogy-box">
+      <div class="title">🍽️ Restaurant Analogy — draw on whiteboard</div>
+      <b>Frontend</b> = Dining area, menu, waiter — what the customer sees<br>
+      <b>Backend</b> = Kitchen where food is prepared — business logic<br>
+      <b>Database</b> = Store room where ingredients are kept — data storage<br><br>
+      <b>Full Stack Developer</b> = Someone who manages the entire restaurant — from menu to kitchen to store room.
+    </div>
+    <div class="label">Course technology overview</div>
+    <table>
+      <tr><th>Layer</th><th>Technology</th><th>What it does</th></tr>
+      <tr><td>Frontend</td><td>HTML, CSS, JavaScript, React JS</td><td>What users see and interact with</td></tr>
+      <tr><td>Backend</td><td>Java, Spring Boot, REST APIs</td><td>Business logic, data processing</td></tr>
+      <tr><td>Database</td><td>MySQL, Hibernate, JPA</td><td>Store and retrieve data permanently</td></tr>
+      <tr><td>Tools</td><td>Git, GitHub, Postman</td><td>Version control and API testing</td></tr>
+      <tr><td>Deployment</td><td>Vercel, Railway</td><td>Make the app live on internet</td></tr>
+      <tr><td>AI</td><td>ChatGPT API, GitHub Copilot</td><td>Add AI features to your apps</td></tr>
+    </table>
+    <div class="tip"><b>Engagement question:</b> Ask "Which apps do you use daily?" — Zomato, Swiggy, PhonePe, WhatsApp. Say "All of these have a frontend, backend, and database. By end of this course, you can build similar apps."</div>
+  </div>
+</div>
+
+<!-- HTML -->
+<div id="html" class="section">
+  <div class="lesson">
+    <div class="lesson-header">
+      <div class="lesson-num">2</div>
+      <div class="lesson-meta">
+        <h2>HTML — Structure of a Webpage</h2>
+        <div class="lesson-time">0:40 – 1:10 &nbsp;·&nbsp; 30 minutes</div>
+      </div>
+    </div>
+    <div class="label">How to explain HTML</div>
+    <div class="explain">
+      <span class="quote">"HTML stands for HyperText Markup Language. It is the skeleton of every webpage. Just like a building needs a structure of bricks and pillars before you paint it — a webpage needs HTML before you add colors and animations."</span><br><br>
+      Open VS Code. Create a new file. Save as <b>index.html</b>. Type code live — never paste!
+    </div>
+    <div class="analogy-box">
+      <div class="title">🏗️ Building Analogy</div>
+      <b>HTML</b> = Concrete structure — walls, floors, rooms<br>
+      <b>CSS</b> = Paint, tiles, furniture — makes it beautiful<br>
+      <b>JavaScript</b> = Electricity, plumbing — makes it functional<br><br>
+      You always build structure first, then decorate, then add functionality.
+    </div>
+    <div class="label">Step 1 — HTML skeleton (type this first)</div>
+    <div class="file-label">index.html</div>
+    <div class="code-wrap">
+      <div class="code-top"><div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div><div class="code-lang">HTML</div></div>
+      <pre><span class="cmt">&lt;!-- Every HTML page starts with this structure --&gt;</span>
+<span class="tag">&lt;!DOCTYPE html&gt;</span>
+<span class="tag">&lt;html</span> lang=<span class="str">"en"</span><span class="tag">&gt;</span>
+
+<span class="tag">&lt;head&gt;</span>
+  <span class="cmt">&lt;!-- Head = information about the page (not visible) --&gt;</span>
+  <span class="tag">&lt;meta</span> charset=<span class="str">"UTF-8"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;meta</span> name=<span class="str">"viewport"</span> content=<span class="str">"width=device-width, initial-scale=1.0"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;title&gt;</span>My First Webpage<span class="tag">&lt;/title&gt;</span>
+<span class="tag">&lt;/head&gt;</span>
+
+<span class="tag">&lt;body&gt;</span>
+  <span class="cmt">&lt;!-- Body = everything the user sees --&gt;</span>
+  <span class="tag">&lt;h1&gt;</span>Hello World!<span class="tag">&lt;/h1&gt;</span>
+<span class="tag">&lt;/body&gt;</span>
+
+<span class="tag">&lt;/html&gt;</span></pre>
+    </div>
+    <div class="tip"><b>Show immediately:</b> After typing h1, open the file in browser. Students see their first webpage! Say: <b>"You just built your first webpage."</b> This small moment builds huge confidence.</div>
+    <div class="label">Step 2 — Build a profile card (add one tag at a time)</div>
+    <div class="file-label">index.html — profile card body content</div>
+    <div class="code-wrap">
+      <div class="code-top"><div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div><div class="code-lang">HTML</div></div>
+      <pre><span class="tag">&lt;body&gt;</span>
+
+  <span class="cmt">&lt;!-- STEP 1: Main container --&gt;</span>
+  <span class="tag">&lt;div</span> class=<span class="str">"card"</span><span class="tag">&gt;</span>
+
+    <span class="cmt">&lt;!-- STEP 2: Profile photo --&gt;</span>
+    <span class="tag">&lt;img</span> src=<span class="str">"https://via.placeholder.com/120"</span> alt=<span class="str">"Profile"</span><span class="tag">&gt;</span>
+
+    <span class="cmt">&lt;!-- STEP 3: Name and title --&gt;</span>
+    <span class="tag">&lt;h1&gt;</span>Mubeen Mohammad<span class="tag">&lt;/h1&gt;</span>
+    <span class="tag">&lt;p</span> class=<span class="str">"title"</span><span class="tag">&gt;</span>Full Stack Developer<span class="tag">&lt;/p&gt;</span>
+
+    <span class="cmt">&lt;!-- STEP 4: About section --&gt;</span>
+    <span class="tag">&lt;p</span> class=<span class="str">"about"</span><span class="tag">&gt;</span>
+      Passionate developer from Nanded. Teaching Full Stack
+      Java with AI at MR Infotech Solutions.
+    <span class="tag">&lt;/p&gt;</span>
+
+    <span class="cmt">&lt;!-- STEP 5: Skills list --&gt;</span>
+    <span class="tag">&lt;h2&gt;</span>My Skills<span class="tag">&lt;/h2&gt;</span>
+    <span class="tag">&lt;ul&gt;</span>
+      <span class="tag">&lt;li&gt;</span>HTML &amp; CSS<span class="tag">&lt;/li&gt;</span>
+      <span class="tag">&lt;li&gt;</span>JavaScript &amp; React JS<span class="tag">&lt;/li&gt;</span>
+      <span class="tag">&lt;li&gt;</span>Java &amp; Spring Boot<span class="tag">&lt;/li&gt;</span>
+      <span class="tag">&lt;li&gt;</span>MySQL Database<span class="tag">&lt;/li&gt;</span>
+    <span class="tag">&lt;/ul&gt;</span>
+
+    <span class="cmt">&lt;!-- STEP 6: Contact info --&gt;</span>
+    <span class="tag">&lt;h2&gt;</span>Contact<span class="tag">&lt;/h2&gt;</span>
+    <span class="tag">&lt;p&gt;</span>📧 mubeenmohd97@gmail.com<span class="tag">&lt;/p&gt;</span>
+    <span class="tag">&lt;p&gt;</span>📱 +91 7385946362<span class="tag">&lt;/p&gt;</span>
+    <span class="tag">&lt;p&gt;</span>📍 Nanded, Maharashtra<span class="tag">&lt;/p&gt;</span>
+
+    <span class="cmt">&lt;!-- STEP 7: LinkedIn link --&gt;</span>
+    <span class="tag">&lt;a</span> href=<span class="str">"https://linkedin.com"</span> target=<span class="str">"_blank"</span><span class="tag">&gt;</span>View LinkedIn Profile<span class="tag">&lt;/a&gt;</span>
+
+    <span class="cmt">&lt;!-- STEP 8: Simple contact form --&gt;</span>
+    <span class="tag">&lt;h2&gt;</span>Send a Message<span class="tag">&lt;/h2&gt;</span>
+    <span class="tag">&lt;input</span> type=<span class="str">"text"</span> placeholder=<span class="str">"Your name"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;input</span> type=<span class="str">"email"</span> placeholder=<span class="str">"Your email"</span><span class="tag">&gt;</span>
+    <span class="tag">&lt;textarea</span> placeholder=<span class="str">"Your message"</span><span class="tag">&gt;&lt;/textarea&gt;</span>
+    <span class="tag">&lt;button&gt;</span>Send Message<span class="tag">&lt;/button&gt;</span>
+
+  <span class="tag">&lt;/div&gt;</span>
+
+<span class="tag">&lt;/body&gt;</span></pre>
+    </div>
+    <div class="label">HTML tags reference — explain each one live</div>
+    <table>
+      <tr><th>Tag</th><th>Purpose</th><th>Example</th></tr>
+      <tr><td>&lt;h1&gt;–&lt;h6&gt;</td><td>Headings (h1 = biggest)</td><td>&lt;h1&gt;Page Title&lt;/h1&gt;</td></tr>
+      <tr><td>&lt;p&gt;</td><td>Paragraph text</td><td>&lt;p&gt;Hello world&lt;/p&gt;</td></tr>
+      <tr><td>&lt;div&gt;</td><td>Container / box</td><td>&lt;div class="card"&gt;...&lt;/div&gt;</td></tr>
+      <tr><td>&lt;img&gt;</td><td>Display image</td><td>&lt;img src="photo.jpg"&gt;</td></tr>
+      <tr><td>&lt;a&gt;</td><td>Hyperlink</td><td>&lt;a href="url"&gt;Click&lt;/a&gt;</td></tr>
+      <tr><td>&lt;ul&gt; &lt;li&gt;</td><td>Bullet list</td><td>&lt;ul&gt;&lt;li&gt;Item&lt;/li&gt;&lt;/ul&gt;</td></tr>
+      <tr><td>&lt;input&gt;</td><td>Text field input</td><td>&lt;input type="text"&gt;</td></tr>
+      <tr><td>&lt;button&gt;</td><td>Clickable button</td><td>&lt;button&gt;Click Me&lt;/button&gt;</td></tr>
+      <tr><td>&lt;textarea&gt;</td><td>Multi-line input</td><td>&lt;textarea&gt;&lt;/textarea&gt;</td></tr>
+      <tr><td>&lt;table&gt;</td><td>Data table</td><td>&lt;table&gt;&lt;tr&gt;&lt;td&gt;...&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;</td></tr>
+    </table>
+    <div class="warn"><b>Right-click trick to show:</b> Right-click any website → Inspect → show HTML structure. Say: "Every website you have ever visited is made of these same HTML tags. Now you can read them!"</div>
+  </div>
+</div>
+
+<!-- CSS -->
+<div id="css" class="section">
+  <div class="lesson">
+    <div class="lesson-header">
+      <div class="lesson-num">3</div>
+      <div class="lesson-meta">
+        <h2>CSS — Make it Beautiful</h2>
+        <div class="lesson-time">1:10 – 1:40 &nbsp;·&nbsp; 30 minutes</div>
+      </div>
+    </div>
+    <div class="label">How to explain CSS</div>
+    <div class="explain">
+      Show the profile card without CSS — plain and ugly. Say:<br><br>
+      <span class="quote">"This is our profile card with only HTML — it works but looks terrible. Now I am going to add CSS and you will see it transform in real time. CSS is the makeup, clothes, and interior design of a webpage."</span><br><br>
+      Add CSS slowly, refreshing after each block so students see every change happen live.
+    </div>
+    <div class="label">Full CSS — add inside &lt;head&gt; in a &lt;style&gt; tag</div>
+    <div class="file-label">index.html — &lt;style&gt; inside &lt;head&gt;</div>
+    <div class="code-wrap">
+      <div class="code-top"><div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div><div class="code-lang">CSS</div></div>
+      <pre><span class="tag">&lt;style&gt;</span>
+
+  <span class="cmt">/* Step 1: Reset all default spacing */</span>
+  * {
+    <span class="prop">margin</span>: <span class="num">0</span>;
+    <span class="prop">padding</span>: <span class="num">0</span>;
+    <span class="prop">box-sizing</span>: border-box;
+  }
+
+  <span class="cmt">/* Step 2: Body background + center everything */</span>
+  body {
+    <span class="prop">font-family</span>: <span class="str">'Arial', sans-serif</span>;
+    <span class="prop">background</span>: <span class="str">linear-gradient(135deg, #667eea, #764ba2)</span>;
+    <span class="prop">min-height</span>: <span class="num">100vh</span>;
+    <span class="prop">display</span>: flex;
+    <span class="prop">align-items</span>: center;
+    <span class="prop">justify-content</span>: center;
+    <span class="prop">padding</span>: <span class="num">20px</span>;
+  }
+
+  <span class="cmt">/* Step 3: White card with shadow */</span>
+  .card {
+    <span class="prop">background</span>: white;
+    <span class="prop">border-radius</span>: <span class="num">20px</span>;
+    <span class="prop">padding</span>: <span class="num">40px 30px</span>;
+    <span class="prop">max-width</span>: <span class="num">380px</span>;
+    <span class="prop">width</span>: <span class="num">100%</span>;
+    <span class="prop">text-align</span>: center;
+    <span class="prop">box-shadow</span>: <span class="num">0 20px 60px rgba(0,0,0,0.25)</span>;
+  }
+
+  <span class="cmt">/* Step 4: Circular profile image */</span>
+  .card img {
+    <span class="prop">width</span>: <span class="num">120px</span>;
+    <span class="prop">height</span>: <span class="num">120px</span>;
+    <span class="prop">border-radius</span>: <span class="str">50%</span>;    <span class="cmt">/* magic: makes square image circular! */</span>
+    <span class="prop">border</span>: <span class="num">4px solid #667eea</span>;
+    <span class="prop">margin-bottom</span>: <span class="num">16px</span>;
+    <span class="prop">object-fit</span>: cover;
+  }
+
+  <span class="cmt">/* Step 5: Name heading */</span>
+  .card h1 {
+    <span class="prop">font-size</span>: <span class="num">1.6rem</span>;
+    <span class="prop">color</span>: <span class="str">#1a1a2e</span>;
+    <span class="prop">margin-bottom</span>: <span class="num">6px</span>;
+  }
+
+  <span class="cmt">/* Step 6: Job title */</span>
+  .title {
+    <span class="prop">color</span>: <span class="str">#667eea</span>;
+    <span class="prop">font-weight</span>: <span class="str">600</span>;
+    <span class="prop">font-size</span>: <span class="num">14px</span>;
+    <span class="prop">margin-bottom</span>: <span class="num">16px</span>;
+    <span class="prop">text-transform</span>: uppercase;
+    <span class="prop">letter-spacing</span>: <span class="num">1px</span>;
+  }
+
+  <span class="cmt">/* Step 7: About paragraph */</span>
+  .about {
+    <span class="prop">color</span>: <span class="str">#666</span>;
+    <span class="prop">font-size</span>: <span class="num">14px</span>;
+    <span class="prop">line-height</span>: <span class="num">1.7</span>;
+    <span class="prop">margin-bottom</span>: <span class="num">20px</span>;
+  }
+
+  <span class="cmt">/* Step 8: Section headings */</span>
+  .card h2 {
+    <span class="prop">font-size</span>: <span class="num">12px</span>;
+    <span class="prop">color</span>: <span class="str">#999</span>;
+    <span class="prop">text-transform</span>: uppercase;
+    <span class="prop">letter-spacing</span>: <span class="num">1px</span>;
+    <span class="prop">margin</span>: <span class="num">20px 0 10px</span>;
+    <span class="prop">border-top</span>: <span class="num">1px solid #eee</span>;
+    <span class="prop">padding-top</span>: <span class="num">16px</span>;
+  }
+
+  <span class="cmt">/* Step 9: Skills as pill badges */</span>
+  .card ul {
+    <span class="prop">list-style</span>: none;
+    <span class="prop">display</span>: flex;
+    <span class="prop">flex-wrap</span>: wrap;
+    <span class="prop">gap</span>: <span class="num">8px</span>;
+    <span class="prop">justify-content</span>: center;
+  }
+  .card li {
+    <span class="prop">background</span>: <span class="str">#f0f3ff</span>;
+    <span class="prop">color</span>: <span class="str">#667eea</span>;
+    <span class="prop">padding</span>: <span class="num">4px 12px</span>;
+    <span class="prop">border-radius</span>: <span class="num">20px</span>;
+    <span class="prop">font-size</span>: <span class="num">12px</span>;
+    <span class="prop">font-weight</span>: <span class="str">500</span>;
+  }
+
+  <span class="cmt">/* Step 10: Contact text */</span>
+  .card p { <span class="prop">font-size</span>: <span class="num">13px</span>; <span class="prop">color</span>: <span class="str">#555</span>; <span class="prop">margin-bottom</span>: <span class="num">6px</span>; }
+
+  <span class="cmt">/* Step 11: LinkedIn button */</span>
+  .card a {
+    <span class="prop">display</span>: inline-block;
+    <span class="prop">background</span>: <span class="str">#0077b5</span>;
+    <span class="prop">color</span>: white;
+    <span class="prop">padding</span>: <span class="num">8px 20px</span>;
+    <span class="prop">border-radius</span>: <span class="num">6px</span>;
+    <span class="prop">text-decoration</span>: none;
+    <span class="prop">font-size</span>: <span class="num">13px</span>;
+    <span class="prop">margin-top</span>: <span class="num">8px</span>;
+    <span class="prop">transition</span>: <span class="str">transform 0.2s</span>;
+  }
+  .card a:hover { <span class="prop">transform</span>: <span class="num">translateY(-2px)</span>; }
+
+  <span class="cmt">/* Step 12: Form inputs */</span>
+  .card input, .card textarea {
+    <span class="prop">width</span>: <span class="num">100%</span>;
+    <span class="prop">padding</span>: <span class="num">10px 14px</span>;
+    <span class="prop">border</span>: <span class="num">2px solid #e8e8e8</span>;
+    <span class="prop">border-radius</span>: <span class="num">8px</span>;
+    <span class="prop">font-size</span>: <span class="num">13px</span>;
+    <span class="prop">margin-bottom</span>: <span class="num">10px</span>;
+    <span class="prop">outline</span>: none;
+    <span class="prop">transition</span>: <span class="str">border-color 0.2s</span>;
+  }
+  .card input:focus, .card textarea:focus { <span class="prop">border-color</span>: <span class="str">#667eea</span>; }
+
+  <span class="cmt">/* Step 13: Submit button */</span>
+  .card button {
+    <span class="prop">width</span>: <span class="num">100%</span>;
+    <span class="prop">padding</span>: <span class="num">12px</span>;
+    <span class="prop">background</span>: <span class="str">linear-gradient(135deg, #667eea, #764ba2)</span>;
+    <span class="prop">color</span>: white;
+    <span class="prop">border</span>: none;
+    <span class="prop">border-radius</span>: <span class="num">8px</span>;
+    <span class="prop">font-size</span>: <span class="num">14px</span>;
+    <span class="prop">font-weight</span>: <span class="str">600</span>;
+    <span class="prop">cursor</span>: pointer;
+    <span class="prop">transition</span>: <span class="str">transform 0.15s</span>;
+  }
+  .card button:hover { <span class="prop">transform</span>: <span class="num">translateY(-2px)</span>; }
+
+<span class="tag">&lt;/style&gt;</span></pre>
+    </div>
+    <div class="label">CSS concepts to explain while typing</div>
+    <table>
+      <tr><th>Property</th><th>What it does</th><th>Analogy</th></tr>
+      <tr><td>color</td><td>Text color</td><td>Ink color for writing</td></tr>
+      <tr><td>background</td><td>Background color / gradient</td><td>Wall paint color</td></tr>
+      <tr><td>padding</td><td>Space inside the element</td><td>Cushion inside a sofa</td></tr>
+      <tr><td>margin</td><td>Space outside the element</td><td>Gap between furniture pieces</td></tr>
+      <tr><td>border-radius</td><td>Rounded corners</td><td>Rounded edges of a card</td></tr>
+      <tr><td>box-shadow</td><td>Drop shadow effect</td><td>Shadow of a card on a table</td></tr>
+      <tr><td>display: flex</td><td>Arrange items in row / column</td><td>Arranging books on a shelf</td></tr>
+      <tr><td>transition</td><td>Smooth animation on change</td><td>Door slowly opening vs slamming</td></tr>
+    </table>
+    <div class="tip"><b>Live DevTools demo:</b> Chrome DevTools → click any element → change CSS values live. Say: "This is how all web developers experiment. Change in DevTools, then copy to code."</div>
+    <div class="warn"><b>After CSS is done:</b> Take a screenshot. Share in WhatsApp group. Students share on their story = free marketing for your institute!</div>
+  </div>
+</div>
+
+<!-- JAVASCRIPT -->
+<div id="javascript" class="section">
+  <div class="lesson">
+    <div class="lesson-header">
+      <div class="lesson-num">4</div>
+      <div class="lesson-meta">
+        <h2>JavaScript — Make it Interactive</h2>
+        <div class="lesson-time">1:40 – 2:10 &nbsp;·&nbsp; 30 minutes</div>
+      </div>
+    </div>
+    <div class="label">How to explain JavaScript</div>
+    <div class="explain">
+      <span class="quote">"HTML is the structure, CSS is the design, but JavaScript is what makes a website ALIVE. Without JavaScript, a website is like a photo — you can look at it but not interact with it. With JavaScript it becomes a real application."</span><br><br>
+      <span class="quote">"Every time you type in a search box and see live suggestions — that is JavaScript. When you click Like on Instagram — JavaScript. OTP countdown timer — JavaScript. Shopping cart total updating — JavaScript."</span>
+    </div>
+    <div class="label">Step 1 — Basics: variables, conditions, functions</div>
+    <div class="file-label">index.html — add before &lt;/body&gt;</div>
+    <div class="code-wrap">
+      <div class="code-top"><div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div><div class="code-lang">JavaScript</div></div>
+      <pre><span class="tag">&lt;script&gt;</span>
+
+  <span class="cmt">// Step 1: Console — developer's output window</span>
+  console.<span class="fn">log</span>(<span class="str">"Hello from JavaScript!"</span>);
+
+  <span class="cmt">// Step 2: Variables — store values</span>
+  <span class="kw">let</span> studentName = <span class="str">"Rahul"</span>;
+  <span class="kw">let</span> age = <span class="num">22</span>;
+  <span class="kw">let</span> isStudent = <span class="kw">true</span>;
+
+  console.<span class="fn">log</span>(<span class="str">"Name:"</span>, studentName, <span class="str">"Age:"</span>, age);
+
+  <span class="cmt">// Step 3: If-else — making decisions</span>
+  <span class="kw">if</span> (age >= <span class="num">18</span>) {
+    console.<span class="fn">log</span>(studentName + <span class="str">" is an adult ✅"</span>);
+  } <span class="kw">else</span> {
+    console.<span class="fn">log</span>(studentName + <span class="str">" is a minor ❌"</span>);
+  }
+
+  <span class="cmt">// Step 4: Function — reusable block of code</span>
+  <span class="kw">function</span> <span class="fn">greet</span>(name) {
+    <span class="kw">return</span> <span class="str">"Hello, "</span> + name + <span class="str">"! Welcome to MR Infotech!"</span>;
+  }
+
+  console.<span class="fn">log</span>(<span class="fn">greet</span>(<span class="str">"Priya"</span>));
+  console.<span class="fn">log</span>(<span class="fn">greet</span>(<span class="str">"Vikram"</span>));
+
+<span class="tag">&lt;/script&gt;</span></pre>
+    </div>
+    <div class="tip"><b>Open DevTools Console (F12):</b> Show output appearing. Students see code talking back to them. Very satisfying moment!</div>
+    <div class="label">Step 2 — Click counter with surprise (best demo)</div>
+    <div class="code-wrap">
+      <div class="code-top"><div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div><div class="code-lang">HTML + JavaScript</div></div>
+      <pre><span class="cmt">&lt;!-- Add to HTML body --&gt;</span>
+<span class="tag">&lt;div</span> style=<span class="str">"text-align:center; margin-top:20px;"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;h2&gt;</span>Click Counter<span class="tag">&lt;/h2&gt;</span>
+  <span class="tag">&lt;p&gt;</span>You clicked: <span class="tag">&lt;span</span> id=<span class="str">"count"</span><span class="tag">&gt;</span>0<span class="tag">&lt;/span&gt;</span> times<span class="tag">&lt;/p&gt;</span>
+  <span class="tag">&lt;button</span> onclick=<span class="str">"increment()"</span><span class="tag">&gt;</span>👆 Click Me!<span class="tag">&lt;/button&gt;</span>
+  <span class="tag">&lt;button</span> onclick=<span class="str">"reset()"</span><span class="tag">&gt;</span>🔄 Reset<span class="tag">&lt;/button&gt;</span>
+<span class="tag">&lt;/div&gt;</span>
+
+<span class="tag">&lt;script&gt;</span>
+  <span class="kw">let</span> clicks = <span class="num">0</span>;
+
+  <span class="kw">function</span> <span class="fn">increment</span>() {
+    clicks = clicks + <span class="num">1</span>;
+
+    <span class="cmt">// Update the text on the webpage</span>
+    document.<span class="fn">getElementById</span>(<span class="str">'count'</span>).innerText = clicks;
+
+    <span class="cmt">// Surprise at 5 clicks — change background color!</span>
+    <span class="kw">if</span> (clicks === <span class="num">5</span>) {
+      document.body.style.background = <span class="str">'linear-gradient(135deg, #f093fb, #f5576c)'</span>;
+      <span class="fn">alert</span>(<span class="str">'🎉 Background changed! This is JavaScript magic!'</span>);
+    }
+
+    <span class="cmt">// Special message at 10</span>
+    <span class="kw">if</span> (clicks === <span class="num">10</span>) {
+      document.<span class="fn">getElementById</span>(<span class="str">'count'</span>).style.color = <span class="str">'red'</span>;
+      document.<span class="fn">getElementById</span>(<span class="str">'count'</span>).style.fontSize = <span class="str">'2rem'</span>;
+    }
+  }
+
+  <span class="kw">function</span> <span class="fn">reset</span>() {
+    clicks = <span class="num">0</span>;
+    document.<span class="fn">getElementById</span>(<span class="str">'count'</span>).innerText = <span class="num">0</span>;
+    document.<span class="fn">getElementById</span>(<span class="str">'count'</span>).style.color = <span class="str">'black'</span>;
+    document.<span class="fn">getElementById</span>(<span class="str">'count'</span>).style.fontSize = <span class="str">'1rem'</span>;
+    document.body.style.background = <span class="str">'linear-gradient(135deg, #667eea, #764ba2)'</span>;
+  }
+<span class="tag">&lt;/script&gt;</span></pre>
+    </div>
+    <div class="tip"><b>Student challenge after this:</b> Ask "Can anyone tell me how to make it count by 2?" Answer: change <code style="color:#c3e88d">clicks + 1</code> to <code style="color:#c3e88d">clicks + 2</code>. Getting them to answer = big confidence boost!</div>
+    <div class="label">Step 3 — Name greeting form (DOM input demo)</div>
+    <div class="code-wrap">
+      <div class="code-top"><div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div><div class="code-lang">HTML + JavaScript</div></div>
+      <pre><span class="cmt">&lt;!-- Add to HTML --&gt;</span>
+<span class="tag">&lt;div</span> style=<span class="str">"text-align:center; margin:20px; padding:20px; background:white; border-radius:12px;"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;h2&gt;</span>What's Your Name?<span class="tag">&lt;/h2&gt;</span>
+  <span class="tag">&lt;input</span> id=<span class="str">"nameInput"</span> type=<span class="str">"text"</span> placeholder=<span class="str">"Enter your name"</span>
+    style=<span class="str">"padding:10px; border-radius:6px; border:2px solid #ddd; margin-right:8px;"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;button</span> onclick=<span class="str">"showGreeting()"</span><span class="tag">&gt;</span>Say Hello!<span class="tag">&lt;/button&gt;</span>
+  <span class="tag">&lt;p</span> id=<span class="str">"greeting"</span> style=<span class="str">"margin-top:12px; font-size:18px; color:#667eea; font-weight:600;"</span><span class="tag">&gt;&lt;/p&gt;</span>
+<span class="tag">&lt;/div&gt;</span>
+
+<span class="tag">&lt;script&gt;</span>
+  <span class="kw">function</span> <span class="fn">showGreeting</span>() {
+    <span class="cmt">// Read what the user typed</span>
+    <span class="kw">let</span> name = document.<span class="fn">getElementById</span>(<span class="str">'nameInput'</span>).value;
+
+    <span class="cmt">// Validation — check if name is empty</span>
+    <span class="kw">if</span> (name === <span class="str">''</span>) {
+      <span class="fn">alert</span>(<span class="str">'Please enter your name first!'</span>);
+      <span class="kw">return</span>;
+    }
+
+    <span class="cmt">// Update the greeting on the page</span>
+    document.<span class="fn">getElementById</span>(<span class="str">'greeting'</span>).innerText =
+      <span class="str">'Hello, '</span> + name + <span class="str">'! Welcome to MR Infotech Solutions! 🎉'</span>;
+  }
+<span class="tag">&lt;/script&gt;</span></pre>
+    </div>
+    <div class="explain">After building this, say: <span class="quote">"This is EXACTLY how React works — user types in an input, JavaScript reads it, and updates the page. Tomorrow we do this with React which makes it even easier and more powerful."</span></div>
+    <div class="label">JavaScript quick reference</div>
+    <table>
+      <tr><th>Concept</th><th>What it is</th><th>Example</th></tr>
+      <tr><td>Variable</td><td>Store a value</td><td>let name = "Rahul"</td></tr>
+      <tr><td>Function</td><td>Reusable block of code</td><td>function greet() { }</td></tr>
+      <tr><td>if / else</td><td>Make decisions</td><td>if (age &gt; 18) { }</td></tr>
+      <tr><td>getElementById</td><td>Find an HTML element</td><td>document.getElementById('id')</td></tr>
+      <tr><td>innerText</td><td>Change text of element</td><td>element.innerText = "Hello"</td></tr>
+      <tr><td>onclick</td><td>Run code on button click</td><td>onclick="myFunction()"</td></tr>
+      <tr><td>alert</td><td>Show a popup message</td><td>alert("Hello!")</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- JAVA -->
+<div id="java" class="section">
+  <div class="lesson">
+    <div class="lesson-header">
+      <div class="lesson-num">5</div>
+      <div class="lesson-meta">
+        <h2>Java Basics — Backend Programming</h2>
+        <div class="lesson-time">2:10 – 2:40 &nbsp;·&nbsp; 30 minutes</div>
+      </div>
+    </div>
+    <div class="label">How to explain Java</div>
+    <div class="explain">
+      <span class="quote">"Java is one of the most popular programming languages in the world — used for 30 years. It powers the backends of Flipkart, HDFC Bank, LinkedIn, and hundreds of other major companies. When your React form submits data, Java on the server receives it, processes it, and saves it to the database."</span><br><br>
+      Open <b>IntelliJ IDEA</b> or VS Code. Show students it is a different environment from HTML/CSS.
+    </div>
+    <div class="analogy-box">
+      <div class="title">🍳 Kitchen Analogy for Java</div>
+      <b>Frontend (React)</b> = Customer placing an order<br>
+      <b>Java Backend</b> = Chef who processes the order — validates, calculates price, applies discount, checks stock<br>
+      <b>Database (MySQL)</b> = Refrigerator where ingredients (data) are stored<br><br>
+      Java is the intelligent decision-maker. It decides WHAT to do with the data.
+    </div>
+    <div class="label">Step 1 — Hello World in Java</div>
+    <div class="file-label">HelloWorld.java</div>
+    <div class="code-wrap">
+      <div class="code-top"><div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div><div class="code-lang">Java</div></div>
+      <pre><span class="cmt">// Every Java program starts with a class</span>
+<span class="kw">public class</span> <span class="cls">HelloWorld</span> {
+
+    <span class="cmt">// main method = entry point — runs first when program starts</span>
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+
+        <span class="cmt">// Print to console</span>
+        System.out.<span class="fn">println</span>(<span class="str">"Hello, Students of MR Infotech!"</span>);
+        System.out.<span class="fn">println</span>(<span class="str">"Welcome to Full Stack Java with AI!"</span>);
+
+    }
+}</pre>
+    </div>
+    <div class="tip"><b>Run it live:</b> Show the output in terminal. Ask students to predict the output BEFORE running. This is their first Java program!</div>
+    <div class="label">Step 2 — Variables and Data Types</div>
+    <div class="code-wrap">
+      <div class="code-top"><div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div><div class="code-lang">Java</div></div>
+      <pre><span class="kw">public class</span> <span class="cls">Variables</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+
+        <span class="kw">int</span> age = <span class="num">22</span>;                  <span class="cmt">// whole numbers</span>
+        <span class="kw">double</span> fees = <span class="num">15000.50</span>;        <span class="cmt">// decimal numbers</span>
+        String name = <span class="str">"Rahul Sharma"</span>; <span class="cmt">// text</span>
+        <span class="kw">boolean</span> isEnrolled = <span class="kw">true</span>;    <span class="cmt">// true or false</span>
+        <span class="kw">char</span> grade = <span class="str">'A'</span>;             <span class="cmt">// single character</span>
+
+        System.out.<span class="fn">println</span>(<span class="str">"Name: "</span> + name);
+        System.out.<span class="fn">println</span>(<span class="str">"Age: "</span> + age);
+        System.out.<span class="fn">println</span>(<span class="str">"Course Fees: Rs."</span> + fees);
+        System.out.<span class="fn">println</span>(<span class="str">"Enrolled: "</span> + isEnrolled);
+        System.out.<span class="fn">println</span>(<span class="str">"Grade: "</span> + grade);
+    }
+}</pre>
+    </div>
+    <div class="label">Step 3 — Conditions and Loops</div>
+    <div class="code-wrap">
+      <div class="code-top"><div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div><div class="code-lang">Java</div></div>
+      <pre><span class="kw">public class</span> <span class="cls">ConditionsLoops</span> {
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+
+        <span class="cmt">// if-else — making decisions</span>
+        <span class="kw">int</span> marks = <span class="num">75</span>;
+        <span class="kw">if</span> (marks >= <span class="num">90</span>) {
+            System.out.<span class="fn">println</span>(<span class="str">"Grade: A+"</span>);
+        } <span class="kw">else if</span> (marks >= <span class="num">75</span>) {
+            System.out.<span class="fn">println</span>(<span class="str">"Grade: A"</span>);
+        } <span class="kw">else if</span> (marks >= <span class="num">60</span>) {
+            System.out.<span class="fn">println</span>(<span class="str">"Grade: B"</span>);
+        } <span class="kw">else</span> {
+            System.out.<span class="fn">println</span>(<span class="str">"Grade: C — Work harder!"</span>);
+        }
+
+        <span class="cmt">// for loop — repeat code multiple times</span>
+        System.out.<span class="fn">println</span>(<span class="str">"\nCounting 1 to 5:"</span>);
+        <span class="kw">for</span> (<span class="kw">int</span> i = <span class="num">1</span>; i <= <span class="num">5</span>; i++) {
+            System.out.<span class="fn">println</span>(<span class="str">"Number: "</span> + i);
+        }
+
+        <span class="cmt">// Loop through an array — real world example</span>
+        String[] syllabus = {
+            <span class="str">"HTML"</span>, <span class="str">"CSS"</span>, <span class="str">"JavaScript"</span>,
+            <span class="str">"React"</span>, <span class="str">"Java"</span>, <span class="str">"Spring Boot"</span>, <span class="str">"MySQL"</span>
+        };
+
+        System.out.<span class="fn">println</span>(<span class="str">"\nCourse Syllabus:"</span>);
+        <span class="kw">for</span> (String topic : syllabus) {
+            System.out.<span class="fn">println</span>(<span class="str">"✅ "</span> + topic);
+        }
+    }
+}</pre>
+    </div>
+    <div class="label">Step 4 — Methods (Functions in Java)</div>
+    <div class="code-wrap">
+      <div class="code-top"><div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div><div class="code-lang">Java</div></div>
+      <pre><span class="kw">public class</span> <span class="cls">Methods</span> {
+
+    <span class="cmt">// Method to greet a student</span>
+    <span class="kw">public static</span> String <span class="fn">greetStudent</span>(String name) {
+        <span class="kw">return</span> <span class="str">"Hello "</span> + name + <span class="str">"! Welcome to MR Infotech!"</span>;
+    }
+
+    <span class="cmt">// Method to calculate fees after discount</span>
+    <span class="kw">public static double</span> <span class="fn">calculateFees</span>(<span class="kw">double</span> fees, <span class="kw">int</span> discount) {
+        <span class="kw">double</span> discountAmt = fees * discount / <span class="num">100</span>;
+        <span class="kw">return</span> fees - discountAmt;
+    }
+
+    <span class="cmt">// Method to check eligibility</span>
+    <span class="kw">public static</span> String <span class="fn">checkEligibility</span>(<span class="kw">int</span> age) {
+        <span class="kw">if</span> (age >= <span class="num">16</span> && age <= <span class="num">40</span>) {
+            <span class="kw">return</span> <span class="str">"✅ Eligible to join the course!"</span>;
+        }
+        <span class="kw">return</span> <span class="str">"❌ Please contact us for special batches."</span>;
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+        System.out.<span class="fn">println</span>(<span class="fn">greetStudent</span>(<span class="str">"Priya"</span>));
+        System.out.<span class="fn">println</span>(<span class="fn">greetStudent</span>(<span class="str">"Vikram"</span>));
+
+        <span class="kw">double</span> finalFees = <span class="fn">calculateFees</span>(<span class="num">15000</span>, <span class="num">10</span>);
+        System.out.<span class="fn">println</span>(<span class="str">"Fees after 10% discount: Rs."</span> + finalFees);
+
+        System.out.<span class="fn">println</span>(<span class="fn">checkEligibility</span>(<span class="num">22</span>));
+        System.out.<span class="fn">println</span>(<span class="fn">checkEligibility</span>(<span class="num">50</span>));
+    }
+}</pre>
+    </div>
+    <div class="label">Step 5 — Classes and Objects (intro to OOP)</div>
+    <div class="code-wrap">
+      <div class="code-top"><div class="code-dots"><div class="dot d-r"></div><div class="dot d-y"></div><div class="dot d-g"></div></div><div class="code-lang">Java — OOP</div></div>
+      <pre><span class="cmt">// Class = Blueprint. Object = Real thing built from blueprint.
+// Analogy: Class = house design plan. Object = actual house built.</span>
+
+<span class="kw">public class</span> <span class="cls">Student</span> {
+
+    <span class="cmt">// Fields — properties of a student</span>
+    String name;
+    String email;
+    <span class="kw">int</span> age;
+    String course;
+
+    <span class="cmt">// Constructor — called when creating a Student</span>
+    <span class="kw">public</span> <span class="fn">Student</span>(String name, String email, <span class="kw">int</span> age, String course) {
+        <span class="kw">this</span>.name = name;
+        <span class="kw">this</span>.email = email;
+        <span class="kw">this</span>.age = age;
+        <span class="kw">this</span>.course = course;
+    }
+
+    <span class="cmt">// Method — behavior of a student</span>
+    <span class="kw">public void</span> <span class="fn">introduce</span>() {
+        System.out.<span class="fn">println</span>(<span class="str">"Hi! I am "</span> + name);
+        System.out.<span class="fn">println</span>(<span class="str">"Enrolled in: "</span> + course);
+        System.out.<span class="fn">println</span>(<span class="str">"Email: "</span> + email);
+        System.out.<span class="fn">println</span>(<span class="str">"Age: "</span> + age);
+    }
+
+    <span class="kw">public static void</span> <span class="fn">main</span>(String[] args) {
+
+        <span class="cmt">// Create student objects using the class blueprint</span>
+        <span class="cls">Student</span> s1 = <span class="kw">new</span> <span class="fn">Student</span>(<span class="str">"Rahul"</span>, <span class="str">"rahul@gmail.com"</span>, <span class="num">22</span>, <span class="str">"Full Stack Java"</span>);
+        <span class="cls">Student</span> s2 = <span class="kw">new</span> <span class="fn">Student</span>(<span class="str">"Priya"</span>, <span class="str">"priya@gmail.com"</span>, <span class="num">20</span>, <span class="str">"React JS"</span>);
+
+        System.out.<span class="fn">println</span>(<span class="str">"--- Student 1 ---"</span>);
+        s1.<span class="fn">introduce</span>();
+
+        System.out.<span class="fn">println</span>(<span class="str">"--- Student 2 ---"</span>);
+        s2.<span class="fn">introduce</span>();
+    }
+}</pre>
+    </div>
+    <div class="tip"><b>Connect to Day 2:</b> Say <span style="color:#fff">"This Student class we just wrote — tomorrow this exact same class becomes a database table in Spring Boot. One annotation and Java saves it to MySQL automatically."</span></div>
+    <div class="label">Java vs JavaScript — clear the confusion</div>
+    <table>
+      <tr><th>JavaScript</th><th>Java</th></tr>
+      <tr><td>Runs in the browser</td><td>Runs on the server</td></tr>
+      <tr><td>Controls webpage behavior</td><td>Controls business logic</td></tr>
+      <tr><td>let, const, var (no type needed)</td><td>int, String, boolean (type required)</td></tr>
+      <tr><td>Loosely typed</td><td>Strictly typed</td></tr>
+      <tr><td>Frontend — React</td><td>Backend — Spring Boot</td></tr>
+      <tr><td>Despite the name, NOT related to Java</td><td>Named Java for marketing in 1995</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- CAREER -->
+<div id="career" class="section">
+  <div class="lesson">
+    <div class="lesson-header">
+      <div class="lesson-num">6</div>
+      <div class="lesson-meta">
+        <h2>Career Talk — Jobs, Salaries &amp; Roadmap</h2>
+        <div class="lesson-time">2:40 – 2:55 &nbsp;·&nbsp; 15 minutes</div>
+      </div>
+    </div>
+    <div class="label">Opening — make it real with live data</div>
+    <div class="explain">
+      <span class="quote">"Let me show you something. I am going to open Naukri.com right now and search for Java Full Stack Developer."</span><br><br>
+      Open naukri.com → search "Java Full Stack Developer" → filter by India → show 10,000+ results. Let it sink in for 5 seconds. Say: <span class="quote">"These are real companies, hiring right now. And EVERY one of these jobs — you will qualify for after completing this course."</span>
+    </div>
+    <div class="label">Salary reality in India</div>
+    <div class="career-grid">
+      <div class="career-card"><div class="role">Fresher (0–1 yr)</div><div class="salary">₹3–6 LPA</div><div class="exp">Just completed training</div></div>
+      <div class="career-card"><div class="role">Junior Dev (1–2 yr)</div><div class="salary">₹6–10 LPA</div><div class="exp">1 year work experience</div></div>
+      <div class="career-card"><div class="role">Mid Level (3–5 yr)</div><div class="salary">₹12–20 LPA</div><div class="exp">3+ years experience</div></div>
+      <div class="career-card"><div class="role">Senior Dev (5+ yr)</div><div class="salary">₹25–50 LPA</div><div class="exp">Lead roles, architecture</div></div>
+    </div>
+    <div class="label">What to show on screen</div>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div class="step-text"><b>Naukri.com</b> — search "Java Developer Nanded" and "Java Developer Pune/Hyderabad" — show local + city jobs</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-text"><b>LinkedIn Jobs</b> — search "React Java Full Stack" — show salary ranges in job posts</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-text"><b>Show a real job description</b> — skills required list. Say: "By end of 3 months, you will know every skill on this list"</div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-text"><b>Show GitHub profile</b> with green contribution graph. Say: "This is your coding portfolio. Companies check this."</div></div>
+    </div>
+    <div class="label">3-Month course roadmap — draw on whiteboard</div>
+    <table>
+      <tr><th>Month</th><th>Topics</th><th>Project Built</th></tr>
+      <tr><td>Month 1</td><td>HTML, CSS, JS, React JS, Git, GitHub</td><td>Personal Portfolio Website</td></tr>
+      <tr><td>Month 2</td><td>Java, OOP, Spring Boot, REST APIs, MySQL, JPA</td><td>Student Registration App</td></tr>
+      <tr><td>Month 3</td><td>Microservices, AI Integration, Deployment, Interview Prep</td><td>AI-Powered Job Portal</td></tr>
+    </table>
+    <div class="tip"><b>Most powerful close:</b> Say <span style="color:#fff">"In 90 days you go from someone who has never coded to someone who can build and deploy a real application that companies will pay you for. The only question is: are you willing to put in 2 hours a day?"</span></div>
+  </div>
+</div>
+
+<!-- DAY 2 PREVIEW -->
+<div id="preview" class="section">
+  <div class="lesson">
+    <div class="lesson-header">
+      <div class="lesson-num">7</div>
+      <div class="lesson-meta">
+        <h2>Day 2 Preview — Create Maximum Excitement</h2>
+        <div class="lesson-time">2:55 – 3:00 &nbsp;·&nbsp; 5 minutes</div>
+      </div>
+    </div>
+    <div class="label">What to say — build excitement</div>
+    <div class="explain">
+      <span class="quote">"Today you learned the foundation — the left side of the full stack picture. Tomorrow is where everything comes ALIVE."</span><br><br>
+      <span class="quote">"Tomorrow we will: Build a React form. Connect it to a Java backend. Save data to a MySQL database. Push to GitHub. And DEPLOY it live on the internet — with a real URL that anyone in the world can open."</span><br><br>
+      <span class="quote">"By end of tomorrow, you will open this app on your own phone, register yourself, and see your name appear in the database live. You will have built something real that you can show your parents, friends, or a future employer."</span>
+    </div>
+    <div class="label">Tonight's installation list — share in WhatsApp</div>
+    <div class="whatsapp-box">
+      <div class="wt">📲 Send this to WhatsApp group tonight</div>
+      "Amazing Day 1 everyone! 🔥<br><br>
+      Today we covered:<br>
+      ✅ What is Full Stack Development<br>
+      ✅ HTML — built a complete profile card<br>
+      ✅ CSS — made it beautiful<br>
+      ✅ JavaScript — made it interactive<br>
+      ✅ Java — backend programming basics<br><br>
+      Tomorrow Day 2 — we BUILD and DEPLOY a real app live on the internet! 🚀<br><br>
+      Please install tonight (links in group):<br>
+      1️⃣ VS Code — code.visualstudio.com<br>
+      2️⃣ Node.js — nodejs.org<br>
+      3️⃣ Java JDK 17 — adoptium.net<br>
+      4️⃣ IntelliJ IDEA Community — jetbrains.com<br>
+      5️⃣ MySQL Community — dev.mysql.com/downloads<br><br>
+      Optional homework: Build your own profile card and share in this group! 💪<br>
+      — MR Infotech Solutions"
+    </div>
+    <div class="label">Before students leave — do these 4 things</div>
+    <div class="steps">
+      <div class="step"><div class="step-n">1</div><div class="step-text">Ask: <b>"On a scale of 1–10, how interesting was today?"</b> — show of hands. Creates positive energy and commitment.</div></div>
+      <div class="step"><div class="step-n">2</div><div class="step-text">Ask: <b>"Who wants to learn more of this?"</b> — note who raises hand enthusiastically. Follow up with them personally.</div></div>
+      <div class="step"><div class="step-n">3</div><div class="step-text"><b>Take a group photo</b> — share in WhatsApp group immediately. Students share on their story = free marketing!</div></div>
+      <div class="step"><div class="step-n">4</div><div class="step-text">Give each student your <b>visiting card or printed syllabus</b> — something physical they take home and show family.</div></div>
+    </div>
+    <div class="tip"><b>Final words as they leave:</b> <span style="color:#fff">"You came here today not knowing what Full Stack means. You leave knowing HTML, CSS, JavaScript, and Java. That's real progress in one session. Imagine what 3 months will do. See you tomorrow — don't be late!"</span></div>
+  </div>
+</div>
+
+<script>
+  function show(id, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
